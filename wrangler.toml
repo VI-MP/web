@@ -1,0 +1,16 @@
+# vimp.app: the website. public/ is served as static files; src/worker.js only answers /release.json, /download and
+# /download/beta. A push to main publishes it (.github/workflows/deploy.yml).
+name = "vimp-web"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+routes = [{ pattern = "vimp.app", custom_domain = true }]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/release.json", "/download", "/download/*"]
+
+[vars]
+# Where the Windows downloads come from. Change it when the main repo moves to VI-MP/vimp.
+RELEASES_REPO = "bcortezf/VI-MP"

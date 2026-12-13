@@ -1,0 +1,127 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VI:MP — Multiplayer for GTA VI</title><meta name="description" content="VI:MP is a community multiplayer for GTA VI. Dedicated servers, FiveM-style Lua resources and a self-updating launcher. Works with larp, Vodka, VIctory and other ports."><meta name="theme-color" content="#0b0914">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;0,900;1,800;1,900&family=Mr+Dafoe&display=swap">
+<style>
+:root{--night-0:#0b0914;--night-1:#131022;--night-2:#1c1730;--night-3:#2a2344;--line:#3a3158;--flamingo:#ff4f8b;--sunset:#ff9a4d;--aqua:#27d3c3;--sun:#ffd166;--sand:#fff3e4;--mist:#a99fc2;--mist-2:#6f668c;--display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Barlow","Segoe UI",sans-serif;--script:"Mr Dafoe",cursive}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{background:var(--night-0);color:var(--sand);font:17px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--aqua);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1040px;margin:0 auto;padding:0 28px;position:relative}
+.vimp{font-family:var(--display);font-weight:900;font-style:italic;letter-spacing:-.01em;line-height:.8;display:inline-flex;align-items:center;color:var(--sand);white-space:nowrap}
+.vimp .dp{display:inline-flex;flex-direction:column;justify-content:center;gap:.16em;margin:0 .085em 0 .075em;transform:skewX(-12deg);height:.72em}
+.vimp .dp i{display:block;width:.17em;height:.17em}.vimp .dp i:first-child{background:var(--flamingo)}.vimp .dp i:last-child{background:var(--aqua)}
+.vimp .vi.sun{color:transparent;-webkit-background-clip:text;background-clip:text;padding-right:.06em;margin-right:-.06em;background-image:linear-gradient(180deg,var(--sun) 0 30%,var(--sunset) 30% 52%,var(--flamingo) 52% 74%,#c2378f 74% 100%)}
+.stripe{display:flex;height:4px}.stripe i{display:block;height:100%;transform:skewX(-24deg)}
+.stripe i:nth-child(1){background:var(--flamingo);flex:5}.stripe i:nth-child(2){background:var(--sunset);flex:2;margin-left:3px}.stripe i:nth-child(3){background:var(--aqua);flex:1;margin-left:3px}
+.caps{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.12em}
+nav{display:flex;justify-content:space-between;align-items:center;padding:26px 0}nav .vimp{font-size:34px}
+nav .l a{margin-left:30px;color:var(--mist);font-size:15px}nav .l a:hover{color:var(--sand);text-decoration:none}
+.hero{position:relative;padding:70px 0 90px;min-height:560px}
+.disc{position:absolute;right:-60px;top:-20px;width:520px;height:520px;border-radius:50%;overflow:hidden;opacity:.17;background:linear-gradient(180deg,var(--sun) 0 34%,var(--sunset) 34% 54%,var(--flamingo) 54% 72%,#c2378f 72% 100%)}
+.disc:after{content:"";position:absolute;inset:0;top:50%;background:repeating-linear-gradient(180deg,transparent 0 30px,var(--night-0) 30px 40px)}
+.hero .vimp{font-size:clamp(96px,19vw,220px);position:relative}
+.sig{font-family:var(--script);color:var(--flamingo);font-size:clamp(34px,6vw,60px);transform:rotate(-5deg);margin:-14px 0 0 clamp(120px,26vw,300px);text-shadow:0 0 22px rgba(255,79,139,.45);position:relative;display:block;width:max-content}
+.lead{max-width:560px;margin-top:34px;color:var(--mist);font-size:20px;position:relative}
+.btns{margin-top:30px;display:flex;gap:16px;flex-wrap:wrap;position:relative}
+.btn{font-family:var(--display);font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:17px;padding:14px 38px 14px 26px;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.btn:hover{text-decoration:none;filter:brightness(1.1)}
+.dlnote{margin-top:14px;color:var(--mist-2);font-size:15px;position:relative;min-height:1.6em}.dlnote a{color:var(--mist)}.dlnote a:hover{color:var(--sand)}
+dialog{margin:auto;width:min(620px,calc(100vw - 28px));max-height:calc(100vh - 28px);background:var(--night-1);color:var(--sand);border:0;border-top:4px solid var(--flamingo);padding:30px 32px 26px;clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%)}
+dialog::backdrop{background:rgba(11,9,20,.82);backdrop-filter:blur(3px)}
+dialog h2{font-size:34px;display:flex;align-items:center;gap:14px}dialog .sub{margin:12px 0 6px}
+dialog .x{position:absolute;top:14px;right:16px;background:none;border:0;color:var(--mist);font-size:30px;line-height:1;cursor:pointer;padding:4px 8px}dialog .x:hover{color:var(--sand)}
+dialog li{padding:12px 0;gap:16px}dialog li:before{font-size:34px;min-width:26px}dialog li .t{display:block;font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:18px}
+dialog li p{color:var(--mist);font-size:15px}dialog li p b{color:var(--sand);font-weight:600}dialog kbd{font-family:Consolas,monospace;background:var(--night-3);padding:1px 7px;font-size:13px;color:var(--sand)}
+dialog .end{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:20px;font-size:15px;color:var(--mist)}dialog .end .btn{font-size:15px;padding:10px 30px 10px 20px;border:0;cursor:pointer}
+.spin{width:22px;height:22px;border:3px solid var(--night-3);border-top-color:var(--aqua);border-radius:50%;animation:spin .8s linear infinite;flex:none}@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none;border-color:var(--aqua)}}.b1{background:var(--flamingo);color:var(--night-0)}.b2{background:var(--night-3);color:var(--sand)}
+section{padding:56px 0}
+.head{display:flex;align-items:center;gap:18px;margin-bottom:26px}.head .stripe{width:70px}
+h2{font-family:var(--display);font-weight:800;font-style:italic;text-transform:uppercase;font-size:40px;letter-spacing:.01em;line-height:1}
+.sub{color:var(--mist);margin:-10px 0 26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.card{background:var(--night-2);border-top:4px solid var(--flamingo);padding:24px;clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
+.card:nth-child(2){border-color:var(--sunset)}.card:nth-child(3){border-color:var(--aqua)}
+.card h3{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:21px;margin-bottom:6px}.card p{color:var(--mist);font-size:16px}
+a.card{display:block;color:inherit;transition:transform .15s,background .15s}a.card:hover{text-decoration:none;transform:translateY(-3px);background:var(--night-3)}
+.card .go{display:block;margin-top:14px;font-family:var(--display);font-weight:700;letter-spacing:.04em;font-size:17px;color:var(--aqua)}
+ol{list-style:none;counter-reset:s}li{counter-increment:s;display:flex;gap:20px;padding:16px 0;border-bottom:1px solid var(--line)}
+li:before{content:counter(s);font-family:var(--display);font-weight:900;font-style:italic;font-size:44px;line-height:.9;color:var(--flamingo);min-width:34px}
+code{font-family:Consolas,monospace;background:var(--night-3);padding:2px 8px;font-size:14px;color:var(--sun)}
+#srv{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--night-1)}
+th{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--mist-2);font-size:13px;text-align:left;padding:12px 16px;background:var(--night-2)}
+td{padding:13px 16px;border-top:1px solid var(--line);font-family:var(--display);font-weight:600;font-size:19px;letter-spacing:.02em}td:last-child{color:var(--mist);font-size:16px}
+.empty{background:var(--night-1);border:1px dashed var(--line);padding:26px;color:var(--mist)}
+footer{padding:0 0 50px;color:var(--mist-2);font-size:14px}footer .stripe{margin-bottom:26px;height:8px}
+footer .soc{display:flex;flex-wrap:wrap;gap:8px 26px;margin-bottom:14px;font-size:15px}footer .soc a{color:var(--mist)}footer .soc a:hover{color:var(--sand);text-decoration:none}
+@media(max-width:600px){nav .l a:not(:last-child){display:none}.disc{opacity:.1}}</style></head><body><div class="wrap">
+<nav><div class="vimp"><span class="vi sun">VI</span><span class="dp"><i></i><i></i></span><span>MP</span></div><div class="l caps"><a href="#instalar">Install</a><a href="#servidores">Servers</a><a href="#comunidad">Community</a><a href="https://github.com/bcortezf/VI-MP">GitHub</a></div></nav>
+<header class="hero"><div class="disc"></div><div class="vimp"><span class="vi sun">VI</span><span class="dp"><i></i><i></i></span><span>MP</span></div><span class="sig">multiplayer</span>
+<p class="lead">A community multiplayer for GTA VI. Dedicated servers, Lua resources with the FiveM model and a launcher that updates itself. Works with any port: larp, Vodka, VIctory and more.</p>
+<div class="btns"><a class="btn b1" href="/download" data-dl="stable">Download for Windows</a><a class="btn b2" href="https://discord.gg/PAAVfqVw6M">Join the Discord</a><a class="btn b2" href="https://github.com/bcortezf/VI-MP">Source on GitHub</a></div>
+<p class="dlnote" id="dlnote">Windows 10/11, 64-bit. Installer, no admin rights needed.</p></header>
+<section style="padding-top:0"><div class="grid">
+<div class="card"><h3>Your own servers</h3><p>Start one from the launcher with <b>Host server</b> (UDP/TCP 7788), then share it or list it publicly.</p></div>
+<div class="card"><h3>Lua scripting</h3><p>Events, exports, state bags and fxmanifest as in FiveM, on top of the GTA VI natives.</p></div>
+<div class="card"><h3>Self-updating</h3><p>Stable and Beta channels from GitHub releases, without touching your settings.</p></div></div></section>
+<section id="instalar"><div class="head"><h2>How to install</h2><div class="stripe"><i></i><i></i><i></i></div></div><p class="sub">You need GTA VI running through a port such as larp, Vodka or VIctory.</p>
+<ol><li><div><a href="/download" data-dl="stable">Download the installer</a> and run it. If Windows says it protected your PC, click <b>More info</b> and then <b>Run anyway</b>: VI:MP is not code-signed yet.</div></li>
+<li><div>Open <b>VI-MP</b> from your desktop. The first time, a quick setup asks which build you play with, its folder and your player name.</div></li>
+<li><div>Pick a server from the list or create your own with Host server, then press Connect: VI:MP starts the game for you. Full guide in the <a href="https://github.com/bcortezf/VI-MP#readme">README</a>; every file, the zip and older versions are on <a href="https://github.com/bcortezf/VI-MP/releases">GitHub Releases</a>.</div></li></ol></section>
+<section id="servidores"><div class="head"><h2>Public servers</h2><div class="stripe"><i></i><i></i><i></i></div></div><p class="sub">Live from <a href="https://masterlist.vimp.app/servers">masterlist.vimp.app</a>.</p>
+<div id="srv"><div class="empty">Loading…</div></div></section>
+<section id="comunidad"><div class="head"><h2>Community</h2><div class="stripe"><i></i><i></i><i></i></div></div><p class="sub">Find people to play with, get help and follow development.</p>
+<div class="grid">
+<a class="card" href="https://discord.gg/PAAVfqVw6M"><h3>Discord</h3><p>Announcements, help with setup and players looking for a server.</p><span class="go">discord.gg/PAAVfqVw6M →</span></a>
+<a class="card" href="https://fluxer.gg/d1mOVKb1"><h3>Fluxer</h3><p>We are on Fluxer too: talk with the community and the team there.</p><span class="go">fluxer.gg/d1mOVKb1 →</span></a>
+<a class="card" href="https://github.com/bcortezf/VI-MP"><h3>GitHub</h3><p>Source code, releases and issues. Bug reports and pull requests are welcome.</p><span class="go">github.com/bcortezf/VI-MP →</span></a></div></section>
+<footer><div class="stripe"><i></i><i></i><i></i></div><div class="soc caps"><a href="https://discord.gg/PAAVfqVw6M">Discord</a><a href="https://fluxer.gg/d1mOVKb1">Fluxer</a><a href="https://github.com/bcortezf/VI-MP">GitHub</a></div>VI:MP is an independent community project, not affiliated with Rockstar Games or Take-Two. Grand Theft Auto is a trademark of its owners. Barlow and Mr Dafoe fonts under SIL OFL 1.1.</footer></div>
+<dialog id="dlg" aria-labelledby="dlg-t"><button class="x" type="button" aria-label="Close" data-close>&times;</button>
+<h2 id="dlg-t"><span class="spin" aria-hidden="true"></span><span>Downloading VI:MP</span></h2>
+<p class="sub" id="dlg-file">Your download should start in a moment.</p>
+<ol id="dlg-steps"></ol>
+<div class="end"><span>Didn't start? <a id="dlg-again" href="/download">Download again</a> · Stuck? Ask in the <a href="https://discord.gg/PAAVfqVw6M">Discord</a></span><button class="btn b1" type="button" data-close>Got it</button></div></dialog>
+<script>
+(function(){
+var info=null,dlg=document.getElementById("dlg");
+function mb(n){return n?(n/1048576).toFixed(1)+" MB":""}
+function esc(t){var d=document.createElement("div");d.textContent=t;return d.innerHTML}
+fetch("/release.json").then(function(r){return r.ok?r.json():null}).then(function(d){
+  if(!d||!d.stable)return;info=d;var s=d.stable,n=document.getElementById("dlnote");
+  var h="v"+esc(s.version)+" · "+mb(s.size)+" · Windows 10/11, 64-bit · <a href=\""+esc(s.notes)+"\">What's new</a>";
+  if(d.beta)h+=" · <a href=\"/download/beta\" data-dl=\"beta\">Try the beta v"+esc(d.beta.version)+"</a>";
+  n.innerHTML=h;
+}).catch(function(){});
+var STEPS={
+  installer:[
+    ["Open the installer","Click <b>FILE</b> in your browser's downloads (or open it from your Downloads folder). If the browser says the file isn't commonly downloaded, choose <b>Keep</b>."],
+    ["Allow it to run","If Windows says <b>Windows protected your PC</b>, click <b>More info</b>, then <b>Run anyway</b>. VI:MP is not code-signed yet, so Windows doesn't know it."],
+    ["Install","Click <b>Next</b> until it finishes. It needs no admin rights, puts a <b>VI-MP</b> shortcut on your desktop and opens VI:MP at the end."]],
+  zip:[
+    ["Unzip it","Right-click <b>FILE</b> in your Downloads folder, choose <b>Extract All…</b> and pick a folder such as <code>C:\\Games\\VI-MP</code>. Keep the files together."],
+    ["Open vimp.exe","Double-click <b>vimp.exe</b> in that folder. If Windows says <b>Windows protected your PC</b>, click <b>More info</b>, then <b>Run anyway</b>: VI:MP is not code-signed yet."]],
+  common:[
+    ["Quick setup (first time only)","Choose the build you play GTA VI with (larp, VIctory, Darner…), its folder and your player name. VI:MP puts its files in the game by itself."],
+    ["Join a server","Pick one from the list, or type your friend's IP in <b>Direct connect</b>, and press <b>Connect</b>. VI:MP starts the game for you. In game: <kbd>T</kbd> chat, <kbd>F2</kbd> settings, <kbd>F3</kbd> players."]]
+};
+function show(which){
+  var r=info&&(which==="beta"?(info.beta||info.stable):info.stable),kind=r?r.kind:"installer",file=r?r.file:(kind==="zip"?"the VI-MP zip":"the VI-MP setup file");
+  document.getElementById("dlg-t").lastChild.textContent="Downloading VI:MP"+(r?" v"+r.version:"");
+  document.getElementById("dlg-file").innerHTML=r?"<code>"+esc(r.file)+"</code> · "+mb(r.size)+". While it downloads, here is how to play:":"Your download should start in a moment. While it downloads, here is how to play:";
+  document.getElementById("dlg-again").href=which==="beta"?"/download/beta":"/download";
+  document.getElementById("dlg-steps").innerHTML=STEPS[kind].concat(STEPS.common).map(function(s){return "<li><div><b class=\"t\">"+s[0]+"</b><p>"+s[1].replace("FILE",esc(file))+"</p></div></li>"}).join("");
+  if(dlg.showModal&&!dlg.open)dlg.showModal();
+}
+document.addEventListener("click",function(e){
+  var a=e.target.closest("a[data-dl]");if(a){show(a.getAttribute("data-dl"));return}
+  if(e.target.closest("[data-close]"))dlg.close();
+  else if(e.target===dlg){var b=dlg.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dlg.close()}
+});
+})();
+fetch("https://masterlist.vimp.app/servers").then(function(r){return r.json()}).then(function(d){
+var el=document.getElementById("srv"),l=d.servers||[];
+if(!l.length){el.innerHTML='<div class="empty">No public servers right now. Be the first?</div>';return}
+var t=document.createElement("table");t.innerHTML="<tr><th>Name</th><th>Players</th><th>Version</th><th>Address</th></tr>";
+l.forEach(function(s){var tr=t.insertRow();[s.name,s.players+(s.max_players?" / "+s.max_players:""),s.version,s.ip+":"+s.port].forEach(function(v){tr.insertCell().textContent=v})});
+el.textContent="";el.appendChild(t)}).catch(function(){document.getElementById("srv").innerHTML='<div class="empty">Could not load the list.</div>'});
+</script></body></html>
