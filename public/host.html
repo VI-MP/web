@@ -1,0 +1,400 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Host your own server — VI:MP</title><meta name="description" content="How to host a VI:MP server: ports, firewall, server.cfg, the public list, resources and updates."><meta name="theme-color" content="#0b0914">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;0,900;1,800;1,900&family=Mr+Dafoe&display=swap">
+<style>
+:root{--night-0:#0b0914;--night-1:#131022;--night-2:#1c1730;--night-3:#2a2344;--line:#3a3158;--flamingo:#ff4f8b;--sunset:#ff9a4d;--aqua:#27d3c3;--sun:#ffd166;--sand:#fff3e4;--mist:#a99fc2;--mist-2:#6f668c;--display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Barlow","Segoe UI",sans-serif;--script:"Mr Dafoe",cursive}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{background:var(--night-0);color:var(--sand);font:17px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--aqua);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1040px;margin:0 auto;padding:0 28px;position:relative}
+.vimp{font-family:var(--display);font-weight:900;font-style:italic;letter-spacing:-.01em;line-height:.8;display:inline-flex;align-items:center;color:var(--sand);white-space:nowrap}
+.vimp .dp{display:inline-flex;flex-direction:column;justify-content:center;gap:.16em;margin:0 .085em 0 .075em;transform:skewX(-12deg);height:.72em}
+.vimp .dp i{display:block;width:.17em;height:.17em}.vimp .dp i:first-child{background:var(--flamingo)}.vimp .dp i:last-child{background:var(--aqua)}
+.vimp .vi.sun{color:transparent;-webkit-background-clip:text;background-clip:text;padding-right:.06em;margin-right:-.06em;background-image:linear-gradient(180deg,var(--sun) 0 30%,var(--sunset) 30% 52%,var(--flamingo) 52% 74%,#c2378f 74% 100%)}
+.stripe{display:flex;height:4px}.stripe i{display:block;height:100%;transform:skewX(-24deg)}
+.stripe i:nth-child(1){background:var(--flamingo);flex:5}.stripe i:nth-child(2){background:var(--sunset);flex:2;margin-left:3px}.stripe i:nth-child(3){background:var(--aqua);flex:1;margin-left:3px}
+.caps{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.12em}
+nav{display:flex;justify-content:space-between;align-items:center;padding:26px 0}nav .vimp{font-size:34px}
+nav .l a{margin-left:30px;color:var(--mist);font-size:15px}nav .l a:hover{color:var(--sand);text-decoration:none}
+.hero{position:relative;padding:70px 0 90px;min-height:560px}
+.disc{position:absolute;right:-60px;top:-20px;width:520px;height:520px;border-radius:50%;overflow:hidden;opacity:.17;background:linear-gradient(180deg,var(--sun) 0 34%,var(--sunset) 34% 54%,var(--flamingo) 54% 72%,#c2378f 72% 100%)}
+.disc:after{content:"";position:absolute;inset:0;top:50%;background:repeating-linear-gradient(180deg,transparent 0 30px,var(--night-0) 30px 40px)}
+.hero .vimp{font-size:clamp(96px,19vw,220px);position:relative}
+.sig{font-family:var(--script);color:var(--flamingo);font-size:clamp(34px,6vw,60px);transform:rotate(-5deg);margin:-14px 0 0 clamp(120px,26vw,300px);text-shadow:0 0 22px rgba(255,79,139,.45);position:relative;display:block;width:max-content}
+.lead{max-width:560px;margin-top:34px;color:var(--mist);font-size:20px;position:relative}
+.btns{margin-top:30px;display:flex;gap:16px;flex-wrap:wrap;position:relative}
+.btn{font-family:var(--display);font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:17px;padding:14px 38px 14px 26px;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.btn:hover{text-decoration:none;filter:brightness(1.1)}
+.dlnote{margin-top:14px;color:var(--mist-2);font-size:15px;position:relative;min-height:1.6em}.dlnote a{color:var(--mist)}.dlnote a:hover{color:var(--sand)}
+dialog{margin:auto;width:min(620px,calc(100vw - 28px));max-height:calc(100vh - 28px);background:var(--night-1);color:var(--sand);border:0;border-top:4px solid var(--flamingo);padding:30px 32px 26px;clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%)}
+dialog::backdrop{background:rgba(11,9,20,.82);backdrop-filter:blur(3px)}
+dialog h2{font-size:34px;display:flex;align-items:center;gap:14px}dialog .sub{margin:12px 0 6px}
+dialog .x{position:absolute;top:14px;right:16px;background:none;border:0;color:var(--mist);font-size:30px;line-height:1;cursor:pointer;padding:4px 8px}dialog .x:hover{color:var(--sand)}
+dialog li{padding:12px 0;gap:16px}dialog li:before{font-size:34px;min-width:26px}dialog li .t{display:block;font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:18px}
+dialog li p{color:var(--mist);font-size:15px}dialog li p b{color:var(--sand);font-weight:600}dialog kbd{font-family:Consolas,monospace;background:var(--night-3);padding:1px 7px;font-size:13px;color:var(--sand)}
+dialog .end{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:20px;font-size:15px;color:var(--mist)}dialog .end .btn{font-size:15px;padding:10px 30px 10px 20px;border:0;cursor:pointer}
+.spin{width:22px;height:22px;border:3px solid var(--night-3);border-top-color:var(--aqua);border-radius:50%;animation:spin .8s linear infinite;flex:none}@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none;border-color:var(--aqua)}}.b1{background:var(--flamingo);color:var(--night-0)}.b2{background:var(--night-3);color:var(--sand)}
+section{padding:56px 0}
+.head{display:flex;align-items:center;gap:18px;margin-bottom:26px}.head .stripe{width:70px}
+h2{font-family:var(--display);font-weight:800;font-style:italic;text-transform:uppercase;font-size:40px;letter-spacing:.01em;line-height:1}
+.sub{color:var(--mist);margin:-10px 0 26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.card{background:var(--night-2);border-top:4px solid var(--flamingo);padding:24px;clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
+.card:nth-child(2){border-color:var(--sunset)}.card:nth-child(3){border-color:var(--aqua)}
+.card h3{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:21px;margin-bottom:6px}.card p{color:var(--mist);font-size:16px}
+a.card{display:block;color:inherit;transition:transform .15s,background .15s}a.card:hover{text-decoration:none;transform:translateY(-3px);background:var(--night-3)}
+.card .go{display:block;margin-top:14px;font-family:var(--display);font-weight:700;letter-spacing:.04em;font-size:17px;color:var(--aqua)}
+ol{list-style:none;counter-reset:s}li{counter-increment:s;display:flex;gap:20px;padding:16px 0;border-bottom:1px solid var(--line)}
+li:before{content:counter(s);font-family:var(--display);font-weight:900;font-style:italic;font-size:44px;line-height:.9;color:var(--flamingo);min-width:34px}
+code{font-family:Consolas,monospace;background:var(--night-3);padding:2px 8px;font-size:14px;color:var(--sun)}
+#srv{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--night-1)}
+th{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--mist-2);font-size:13px;text-align:left;padding:12px 16px;background:var(--night-2)}
+td{padding:13px 16px;border-top:1px solid var(--line);font-family:var(--display);font-weight:600;font-size:19px;letter-spacing:.02em}.official{display:inline-block;margin-left:10px;padding:1px 6px;background:var(--flamingo);color:var(--night-0);font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.1em;vertical-align:3px}td:last-child{color:var(--mist);font-size:16px}
+.empty{background:var(--night-1);border:1px dashed var(--line);padding:26px;color:var(--mist)}
+footer{padding:0 0 50px;color:var(--mist-2);font-size:14px}footer .stripe{margin-bottom:26px;height:8px}
+footer .soc{display:flex;flex-wrap:wrap;gap:8px 26px;margin-bottom:14px;font-size:15px}footer .soc a{color:var(--mist)}footer .soc a:hover{color:var(--sand);text-decoration:none}
+@media(max-width:600px){nav .l a:not(:last-child){display:none}.disc{opacity:.1}}
+.doc{max-width:860px}.doc h2{margin:56px 0 18px;font-size:34px;scroll-margin-top:20px}.doc h2:first-child{margin-top:10px}
+.doc h3{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:20px;margin:30px 0 10px;color:var(--sand)}
+.doc p{margin:0 0 14px;color:var(--sand)}.doc ul,.doc ol{margin:0 0 16px 22px}.doc ul li,.doc ol li{display:list-item;border:0;padding:3px 0;counter-increment:none}
+.doc ol{list-style:decimal}.doc ul{list-style:square}.doc li:before{content:none}.doc li::marker{color:var(--flamingo)}
+.doc pre{background:var(--night-1);border-left:4px solid var(--aqua);padding:16px 20px;overflow-x:auto;margin:0 0 18px}.doc pre code{background:none;padding:0;color:var(--sand);font-size:14px;line-height:1.55}
+.doc table{margin:0 0 20px;font-size:15px}.doc td{font-family:var(--body);font-weight:400;font-size:15px;letter-spacing:0;vertical-align:top}.doc td:last-child{color:var(--sand);font-size:15px}.doc td:first-child{white-space:nowrap}
+.doc strong{color:#fff}
+.pagehead{padding:30px 0 10px}.pagehead h1{font-family:var(--display);font-weight:900;font-style:italic;text-transform:uppercase;font-size:clamp(48px,8vw,86px);line-height:.95}
+.pagehead .lead{margin-top:18px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 20px}.toc a{background:var(--night-2);color:var(--mist);padding:6px 14px;font-size:14px;font-family:var(--display);font-weight:600;letter-spacing:.04em;text-transform:uppercase}.toc a:hover{color:var(--sand);text-decoration:none;background:var(--night-3)}
+.back{margin:50px 0 60px}
+@media(max-width:600px){.doc td:first-child{white-space:normal}}
+</style></head><body><div class="wrap">
+<nav><a href="/" style="text-decoration:none"><div class="vimp"><span class="vi sun">VI</span><span class="dp"><i></i><i></i></span><span>MP</span></div></a><div class="l caps"><a href="/#instalar">Install</a><a href="/#servidores">Servers</a><a href="/host">Host</a><a href="/#comunidad">Community</a><a href="https://github.com/bcortezf/VI-MP">GitHub</a></div></nav>
+<header class="pagehead"><h1>Host your own server</h1><div class="stripe" style="width:120px;margin-top:18px"><i></i><i></i><i></i></div>
+<p class="lead">From the first start to everyone's Public tab. The server needs no game: a spare PC or a VPS will do. Every setting is in <a href="https://github.com/bcortezf/VI-MP/blob/develop/packaging/server.cfg.example">server.cfg.example</a>; this page is the path through them.</p>
+<div class="toc"><a href="#what-you-need">What you need</a><a href="#1-start-a-server">1. Start a server</a><a href="#2-let-players-in-ports-firewall-router">2. Let players in: ports, firewall, router</a><a href="#3-servercfg">3. server.cfg</a><a href="#4-password-admins-kick-and-ban">4. Password, admins, kick and ban</a><a href="#5-show-it-in-the-public-tab">5. Show it in the Public tab</a><a href="#6-resources-and-resourceskey">6. Resources and resources.key</a><a href="#7-versions-and-updates">7. Versions and updates</a><a href="#pterodactyl-and-linux">Pterodactyl and Linux</a><a href="#backups">Backups</a><a href="#when-something-goes-wrong">When something goes wrong</a></div></header>
+<main class="doc"><h2 id="what-you-need">What you need</h2>
+<ul>
+<li><strong>Windows 10 or 11, 64-bit</strong>, with the VI:MP release (the installer or the zip from
+  <a href="https://github.com/bcortezf/VI-MP/releases">GitHub Releases</a>): it has <code>vimp-server.exe</code>. The server does <strong>not</strong>
+  need the game: a PC or VPS without GTA VI can host. To play on the same PC you host on, you need the game as usual.</li>
+<li><strong>Or Linux</strong>, building <code>vimp-server</code> from source (Rust and <code>g++</code>), as the <a href="#pterodactyl-and-linux">Pterodactyl egg</a>
+  does. <code>curl</code> must be installed for the Public tab.</li>
+<li><strong>One port</strong>, 7788 by default, open for <strong>UDP and TCP</strong> (below).</li>
+<li>Very little machine: the running server uses a few MB of RAM and little CPU. Upload bandwidth grows with the
+  number of players near each other; a home connection is fine for a group of friends.</li>
+</ul>
+<h2 id="1-start-a-server">1. Start a server</h2>
+<h3 id="from-the-launcher-easiest">From the launcher (easiest)</h3>
+<p>Open VI:MP, go to <strong>Host server</strong>, fill in the name, port, who can join, max players, password, spawn and the
+resources to start, and press <strong>Save &amp; start</strong>. It writes a FiveM-style <code>server.cfg</code> in <code>%APPDATA%\ViMP\server\</code>
+(with its <code>resources\</code> folder and <code>server.log</code>) and runs <code>vimp-server</code> while the window is open. The tab shows a
+green mark while it runs.</p>
+<p>Pick <strong>Who can join: Network and internet</strong> for anyone but you to see it. <strong>This PC</strong> listens on <code>127.0.0.1</code> only:
+good for testing, invisible to everyone else.</p>
+<h3 id="from-a-terminal-dedicated-always-on">From a terminal (dedicated, always on)</h3>
+<p>The zip has a ready example in <code>server\</code> (a <code>server.cfg</code> with the default resources):</p>
+<pre><code>vimp-server --cfg server\server.cfg --bind 0.0.0.0:7788
+</code></pre>
+<p>or <code>vimp host --cfg &lt;file&gt;</code> to run the launcher's file without the window. Flags win over the cfg:</p>
+<pre><code class="language-text">  vimp-server [--bind 127.0.0.1:7788] [--max 32] [--range 300] [--hz 20] [--name VI:MP]
+              [--spawn x,y,z[,heading]] [--password P] [--cfg server.cfg] [--resources dir]
+</code></pre>
+<p>Without <code>--bind</code> (or <code>endpoint_add_udp</code> in the cfg) it listens on this PC only. The console prints
+<code>VI:MP server "&lt;name&gt;" ... on 0.0.0.0:7788</code> once it runs, and takes commands (below). To keep it running after you
+log off, run it as a service or a scheduled task, or under a panel such as Pterodactyl.</p>
+<h2 id="2-let-players-in-ports-firewall-router">2. Let players in: ports, firewall, router</h2>
+<p>The server uses <strong>one port number for two protocols</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Protocol</th>
+<th>Port</th>
+<th>What for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UDP</td>
+<td>7788</td>
+<td>The game itself, voice chat, and the launcher's ping and player count</td>
+</tr>
+<tr>
+<td>TCP</td>
+<td>7788 (the same number)</td>
+<td>FiveM-style <code>info.json</code>, <code>players.json</code> and <code>dynamic.json</code>, the resources' client files the launcher downloads before joining (<code>/vimp/files.json</code>, <code>/vimp/file/&lt;sha256&gt;</code>), and the masterlist's check that the server is reachable</td>
+</tr>
+</tbody>
+</table>
+<p>Open <strong>both</strong>. With only UDP, players can still join, but the launcher cannot download the resources ahead (the
+game then gets them over the game connection, which is slower) and the server never appears in the Public tab.</p>
+<ol>
+<li><strong>Firewall.</strong> The first time <code>vimp-server.exe</code> listens on <code>0.0.0.0</code>, Windows asks to allow it: allow it on
+   private and public networks. If you missed the prompt, add an inbound rule for UDP and TCP 7788 in Windows
+   Defender Firewall. On a VPS, open the port in the provider's firewall (security group) too.</li>
+<li><strong>Router (home connection).</strong> Forward UDP 7788 and TCP 7788 to the LAN address of the PC that hosts. If your
+   provider uses CGNAT (your router's WAN address is not your public address), forwarding will not work: use a
+   VPS, or a VPN such as Tailscale, ZeroTier or Radmin VPN and give players its address.</li>
+<li><strong>Check it.</strong> From another network, a friend types your public address in <strong>Direct connect</strong> (<code>IP:7788</code>, or just
+   the IP for 7788). On your own network, the launcher's <strong>Local</strong> tab finds it by itself.</li>
+</ol>
+<p>A different port works the same way: <code>endpoint_add_udp "0.0.0.0:30120"</code> (and <code>endpoint_add_tcp</code> with the same
+number), and players add <code>:30120</code> to the address.</p>
+<h2 id="3-servercfg">3. server.cfg</h2>
+<p>Same syntax as FiveM's: <code>set</code>/<code>setr</code>/<code>sets</code>, <code>ensure</code>/<code>start</code>, <code>exec</code>, <code>sv_hostname</code>, <code>sv_maxclients</code>,
+<code>sv_password</code>, <code>endpoint_add_udp</code>/<code>endpoint_add_tcp</code>. A good start:</p>
+<pre><code>endpoint_add_udp &quot;0.0.0.0:7788&quot;
+endpoint_add_tcp &quot;0.0.0.0:7788&quot;
+
+set sv_hostname &quot;My VI:MP server&quot;
+set sv_maxclients 32
+sets tags &quot;freeroam, english&quot;
+
+set vimp_pvp &quot;opt-in&quot;
+
+ensure sessionmanager
+ensure spawnmanager
+ensure hardcap
+ensure playerblips
+ensure admin
+</code></pre>
+<p>The settings most servers touch (all of them, with defaults, are in
+<a href="https://github.com/bcortezf/VI-MP/blob/develop/packaging/server.cfg.example">server.cfg.example</a> and the README's
+<a href="https://github.com/bcortezf/VI-MP/blob/develop/README.md#servercfg">convar table</a>):</p>
+<table>
+<thead>
+<tr>
+<th>Convar</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sv_hostname</code></td>
+<td><code>VI:MP</code></td>
+<td>The name in server lists</td>
+</tr>
+<tr>
+<td><code>sv_maxclients</code></td>
+<td><code>32</code></td>
+<td>Most players at once (1 to 255)</td>
+</tr>
+<tr>
+<td><code>sets tags</code></td>
+<td>none</td>
+<td>Shown next to the name in the list</td>
+</tr>
+<tr>
+<td><code>vimp_pvp</code></td>
+<td><code>on</code></td>
+<td><code>on</code>, <code>opt-in</code> (<code>/pvp</code>), <code>teams</code> (<code>/team N</code>) or <code>off</code></td>
+</tr>
+<tr>
+<td><code>vimp_world_mode</code></td>
+<td><code>empty</code></td>
+<td><code>empty</code>: players only; <code>local</code>: each game keeps its own people and traffic</td>
+</tr>
+<tr>
+<td><code>vimp_spawn</code></td>
+<td>the game's start</td>
+<td>Where players start: <code>x,y,z[,heading]</code></td>
+</tr>
+<tr>
+<td><code>vimp_range</code></td>
+<td><code>300</code></td>
+<td>Metres within which players see each other (50 to 1000)</td>
+</tr>
+<tr>
+<td><code>vimp_tick_hz</code></td>
+<td><code>20</code></td>
+<td>Snapshots a second (10 to 60)</td>
+</tr>
+<tr>
+<td><code>vimp_min_client_version</code></td>
+<td><code>server</code></td>
+<td>The oldest game version let in (<a href="#7-versions-and-updates">below</a>)</td>
+</tr>
+<tr>
+<td><code>vimp_server_log</code></td>
+<td><code>off</code></td>
+<td>Keep the console in <code>server-logs/</code>, one file per start</td>
+</tr>
+<tr>
+<td><code>vimp_db</code></td>
+<td><code>vimp.db</code></td>
+<td>Where resources keep their data (SQLite)</td>
+</tr>
+</tbody>
+</table>
+<p>Your own resources read their own convars: <code>set</code> is server-only, <code>setr</code> also reaches the players' games, <code>sets</code> is
+also shown in the server list.</p>
+<p>The console takes <code>start</code>/<code>stop</code>/<code>restart</code>/<code>ensure &lt;resource&gt;</code>, <code>refresh</code>, <code>say &lt;text&gt;</code>, <code>players</code>, and the kick
+and ban commands below.</p>
+<h2 id="4-password-admins-kick-and-ban">4. Password, admins, kick and ban</h2>
+<p><strong>Password.</strong> <code>set sv_password "secret"</code> (or the launcher's Password field, or <code>--password</code>). Players type it when
+they connect, the list shows the server as locked, and the resources' files are only handed out with it. The
+password itself is never sent to the masterlist.</p>
+<p><strong>Admins.</strong> Give commands to a group and put players in it by license:</p>
+<pre><code>add_ace group.admin command allow
+add_principal identifier.license:&lt;their license&gt; group.admin
+</code></pre>
+<p>To see a license, type <code>players</code> in the console while that player is in the game. The default <code>admin</code> resource
+adds <code>/players</code>, <code>/tp</code>, <code>/bring</code> and <code>/announce</code>; each needs <code>command.&lt;name&gt;</code>, so you can also give them one by one
+(<code>add_ace group.admin command.kick allow</code>).</p>
+<p><strong>Kick and ban.</strong> In the console, or in the chat with a slash for players who have the ACE:
+<code>kick &lt;id&gt; [reason]</code>, <code>ban &lt;id|identifier&gt; [minutes] [reason]</code> (no minutes or 0: for good),
+<code>unban &lt;identifier|#n&gt;</code>, <code>banlist</code>. A ban covers the player's install (<code>license:</code>) and network address (<code>ip:</code>).
+Bans are kept in <code>bans.json</code> beside <code>server.cfg</code>.</p>
+<p><strong>Event limits.</strong> Players' <code>TriggerServerEvent</code> calls are rate-limited as in FiveM (<code>rateLimiter_netEvent_*</code>,
+<code>rateLimiter_netEventFlood_*</code>, <code>rateLimiter_netEventSize_*</code>). Raise them only if one of your resources really sends
+that much: see the README's <a href="https://github.com/bcortezf/VI-MP/blob/develop/README.md#event-limits">Event limits</a>.</p>
+<h2 id="5-show-it-in-the-public-tab">5. Show it in the Public tab</h2>
+<p>Listing is <strong>off by default</strong>, so a private server never shows up by accident. To turn it on, add to <code>server.cfg</code>
+(in the launcher: a convar <code>sv_master</code> with the value <code>1</code> under Convars):</p>
+<pre><code>set sv_master 1
+</code></pre>
+<p>The server then sends a small heartbeat to <code>masterlist.vimp.app</code> at start and about once a minute: its name, port,
+player count, max players, version and whether it has a password. Nothing else. See
+<a href="https://github.com/bcortezf/VI-MP/blob/develop/docs/MASTERLIST.md">MASTERLIST.md</a> for the exact contents.</p>
+<p>The masterlist lists a server <strong>only if it can reach it back on the TCP port</strong>. So the server must listen on
+<code>0.0.0.0</code> and TCP 7788 must be open from the internet, not only UDP. The console says what happened, one line when
+it changes:</p>
+<pre><code>masterlist: listed (verified)
+masterlist: heartbeat failed: ...
+</code></pre>
+<p>If it is listed but not verified, the TCP port is closed: check the firewall and the router. A server drops off the
+list about two minutes after its last heartbeat. The list is also on <a href="/#servidores">vimp.app</a>.</p>
+<h2 id="6-resources-and-resourceskey">6. Resources and resources.key</h2>
+<p>Resources are FiveM-style folders (an <code>fxmanifest.lua</code> and Lua scripts) in <code>resources\</code> beside <code>server.cfg</code>,
+started with <code>ensure &lt;name&gt;</code>. The default ones and how to write your own are in <a href="https://github.com/bcortezf/VI-MP/blob/develop/docs/RESOURCES.md">RESOURCES.md</a>. The
+launcher's <strong>Resources</strong> tab installs reviewed ones from <a href="https://resources.vimp.app">resources.vimp.app</a> into your
+Host server folder in one click.</p>
+<p><strong>Players download them before the game starts.</strong> When a player presses Connect, the launcher fetches the
+resources' client files from your server's TCP port and keeps them in a cache, so the next join only downloads
+what changed. That is one more reason the TCP port must be open.</p>
+<p><strong>resources.key.</strong> The files are sealed (encrypted) for that download and for the players' cache with a key the
+server makes the first time it runs: <code>resources.key</code>, beside <code>server.cfg</code>. Only a player who joined gets the key,
+so the cache folder and the HTTP port do not give your scripts away.</p>
+<ul>
+<li><strong>Back it up</strong>, and copy it along when you move the server to another machine.</li>
+<li><strong>Keep it private</strong>: whoever has it can open the sealed files. Do not put it in a public repository.</li>
+<li><strong>Losing or replacing it is not fatal</strong>, but every player's cache for your server becomes useless and they
+  download everything again.</li>
+</ul>
+<p>A player who joined can still read the client scripts from the game's memory, as in any game that runs server
+scripts: keep secrets in server scripts, which never leave your machine.</p>
+<h2 id="7-versions-and-updates">7. Versions and updates</h2>
+<p><strong>Release channels.</strong> VI:MP has two: <strong>Stable</strong> (normal releases, <code>v0.2.9</code>) and <strong>Beta</strong> (pre-releases,
+<code>v0.3.0-beta.2</code>). A server and its players should be on the same channel. Run the stable <code>vimp-server</code> for a public
+server; run a beta one only if your players use the Beta channel (Settings &gt; Updates &gt; Channel). See
+<a href="https://github.com/bcortezf/VI-MP/blob/develop/docs/UPDATES.md">UPDATES.md</a>.</p>
+<p><strong>Updating the server.</strong> The launcher updates itself (and the <code>vimp-server.exe</code> beside it) but never replaces your
+<code>server.cfg</code>, resources or anything else in the <code>server</code> folder. A dedicated server you run from a terminal: stop
+it, put the new release's files in place, start it. Under Pterodactyl the egg updates by itself.</p>
+<p><strong>Oldest game version let in.</strong> <code>vimp_min_client_version</code> decides which players' games may join:</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Who can join</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>server</code> (default)</td>
+<td>Games of this server's version or newer</td>
+</tr>
+<tr>
+<td><code>off</code></td>
+<td>Any version</td>
+</tr>
+<tr>
+<td>a version, such as <code>0.2.9</code></td>
+<td>That version or newer</td>
+</tr>
+</tbody>
+</table>
+<p>A player with an older game is refused with a message to update. The launcher's "Play vX.Y.Z" in a server's
+details lets them switch to the server's version.</p>
+<h2 id="pterodactyl-and-linux">Pterodactyl and Linux</h2>
+<p><a href="https://github.com/bcortezf/VI-MP/blob/develop/examples/pterodactyl/">examples/pterodactyl/</a> has an egg that builds <code>vimp-server</code> from source on the node and
+follows a branch, the stable releases or the betas, plus a node updater that restarts servers (warning the players
+first) when there is something new. One allocation is enough: the game uses its UDP port and the TCP port of the
+same number. Give it 1 GB of RAM and 2 GB of disk for the build.</p>
+<p>To build it by hand on Linux: install Rust and <code>g++</code>, then</p>
+<pre><code>git clone https://github.com/bcortezf/VI-MP.git
+cd VI-MP
+cargo build --release --locked -p vimp-server
+./target/release/vimp-server --cfg /path/to/server.cfg --bind 0.0.0.0:7788
+</code></pre>
+<p>Check out a release tag (<code>git checkout v0.2.9</code>) for the version your players have.</p>
+<h2 id="backups">Backups</h2>
+<p>Everything that matters is beside <code>server.cfg</code>:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>server.cfg</code></td>
+<td>Your settings</td>
+</tr>
+<tr>
+<td><code>resources\</code></td>
+<td>Your resources</td>
+</tr>
+<tr>
+<td><code>resources.key</code></td>
+<td>The key your resources are sealed with (private)</td>
+</tr>
+<tr>
+<td><code>bans.json</code></td>
+<td>Bans</td>
+</tr>
+<tr>
+<td><code>vimp.db</code></td>
+<td>What resources saved (KVP, database)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="when-something-goes-wrong">When something goes wrong</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Look at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Friends cannot connect</td>
+<td>The server listens on <code>0.0.0.0</code> (not "This PC"), the firewall rule, the router forward for <strong>UDP</strong>, and the address they type</td>
+</tr>
+<tr>
+<td>"Downloading resources" is skipped and joining is slow</td>
+<td><strong>TCP</strong> 7788 is closed</td>
+</tr>
+<tr>
+<td>Not in the Public tab</td>
+<td><code>sv_master 1</code>, and the <code>masterlist:</code> line in the console: "not verified" means TCP is closed from the internet</td>
+</tr>
+<tr>
+<td>"Update" message when joining</td>
+<td>The player's game is older than <code>vimp_min_client_version</code>: they update, or switch to the server's version</td>
+</tr>
+<tr>
+<td>Everyone downloads all resources again</td>
+<td><code>resources.key</code> changed or was lost</td>
+</tr>
+<tr>
+<td>A resource misbehaves</td>
+<td>The console; <code>set vimp_server_log on</code> keeps it in files. <code>set vimp_client_logs on</code> keeps the players' game logs (they are told)</td>
+</tr>
+</tbody>
+</table>
+<p>Help: the <a href="https://discord.gg/PAAVfqVw6M">Discord</a>.</p></main>
+<div class="btns back"><a class="btn b1" href="/download" >Download VI:MP</a><a class="btn b2" href="https://discord.gg/PAAVfqVw6M">Ask in the Discord</a></div>
+<footer><div class="stripe"><i></i><i></i><i></i></div><div class="soc caps"><a href="https://discord.gg/PAAVfqVw6M">Discord</a><a href="https://fluxer.gg/d1mOVKb1">Fluxer</a><a href="https://github.com/bcortezf/VI-MP">GitHub</a></div>VI:MP is an independent community project, not affiliated with Rockstar Games or Take-Two. Grand Theft Auto is a trademark of its owners. Barlow and Mr Dafoe fonts under SIL OFL 1.1.</footer></div></body></html>
