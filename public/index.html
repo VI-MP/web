@@ -50,7 +50,7 @@ li:before{content:counter(s);font-family:var(--display);font-weight:900;font-sty
 code{font-family:Consolas,monospace;background:var(--night-3);padding:2px 8px;font-size:14px;color:var(--sun)}
 #srv{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--night-1)}
 th{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--mist-2);font-size:13px;text-align:left;padding:12px 16px;background:var(--night-2)}
-td{padding:13px 16px;border-top:1px solid var(--line);font-family:var(--display);font-weight:600;font-size:19px;letter-spacing:.02em}td:last-child{color:var(--mist);font-size:16px}
+td{padding:13px 16px;border-top:1px solid var(--line);font-family:var(--display);font-weight:600;font-size:19px;letter-spacing:.02em}.official{display:inline-block;margin-left:10px;padding:1px 6px;background:var(--flamingo);color:var(--night-0);font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.1em;vertical-align:3px}td:last-child{color:var(--mist);font-size:16px}
 .empty{background:var(--night-1);border:1px dashed var(--line);padding:26px;color:var(--mist)}
 footer{padding:0 0 50px;color:var(--mist-2);font-size:14px}footer .stripe{margin-bottom:26px;height:8px}
 footer .soc{display:flex;flex-wrap:wrap;gap:8px 26px;margin-bottom:14px;font-size:15px}footer .soc a{color:var(--mist)}footer .soc a:hover{color:var(--sand);text-decoration:none}
@@ -122,6 +122,7 @@ fetch("https://masterlist.vimp.app/servers").then(function(r){return r.json()}).
 var el=document.getElementById("srv"),l=d.servers||[];
 if(!l.length){el.innerHTML='<div class="empty">No public servers right now. Be the first?</div>';return}
 var t=document.createElement("table");t.innerHTML="<tr><th>Name</th><th>Players</th><th>Version</th><th>Address</th></tr>";
-l.forEach(function(s){var tr=t.insertRow();[s.name,s.players+(s.max_players?" / "+s.max_players:""),s.version,s.ip+":"+s.port].forEach(function(v){tr.insertCell().textContent=v})});
+l.forEach(function(s){var tr=t.insertRow();[s.name,s.players+(s.max_players?" / "+s.max_players:""),s.version,s.ip+":"+s.port].forEach(function(v){tr.insertCell().textContent=v});
+if(s.official){var b=document.createElement("span");b.className="official";b.title="Run by the VI:MP team";b.textContent="OFFICIAL";tr.cells[0].appendChild(b)}});
 el.textContent="";el.appendChild(t)}).catch(function(){document.getElementById("srv").innerHTML='<div class="empty">Could not load the list.</div>'});
 </script></body></html>
