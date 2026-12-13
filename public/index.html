@@ -51,11 +51,16 @@ code{font-family:Consolas,monospace;background:var(--night-3);padding:2px 8px;fo
 #srv{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--night-1)}
 th{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--mist-2);font-size:13px;text-align:left;padding:12px 16px;background:var(--night-2)}
 td{padding:13px 16px;border-top:1px solid var(--line);font-family:var(--display);font-weight:600;font-size:19px;letter-spacing:.02em}.official{display:inline-block;margin-left:10px;padding:1px 6px;background:var(--flamingo);color:var(--night-0);font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.1em;vertical-align:3px}td:last-child{color:var(--mist);font-size:16px}
+#res .card{display:flex;flex-direction:column}#res .card p{flex:1}
+.rtags{margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap}.rtag{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.1em;padding:1px 6px;border:1px solid var(--line);color:var(--mist)}
+.rtag.server{color:var(--sunset);border-color:rgba(255,154,77,.5)}.rtag.personal{color:var(--aqua);border-color:rgba(39,211,195,.45)}.rtag.off{background:var(--flamingo);border-color:var(--flamingo);color:var(--night-0)}
+.rmeta{margin-top:14px;display:flex;justify-content:space-between;font-family:var(--display);font-weight:600;letter-spacing:.04em;color:var(--mist-2);font-size:15px}
+.more{margin-top:26px}
 .empty{background:var(--night-1);border:1px dashed var(--line);padding:26px;color:var(--mist)}
 footer{padding:0 0 50px;color:var(--mist-2);font-size:14px}footer .stripe{margin-bottom:26px;height:8px}
 footer .soc{display:flex;flex-wrap:wrap;gap:8px 26px;margin-bottom:14px;font-size:15px}footer .soc a{color:var(--mist)}footer .soc a:hover{color:var(--sand);text-decoration:none}
 @media(max-width:600px){nav .l a:not(:last-child){display:none}.disc{opacity:.1}}</style></head><body><div class="wrap">
-<nav><div class="vimp"><span class="vi sun">VI</span><span class="dp"><i></i><i></i></span><span>MP</span></div><div class="l caps"><a href="#instalar">Install</a><a href="#servidores">Servers</a><a href="#host">Host</a><a href="#comunidad">Community</a><a href="https://github.com/bcortezf/VI-MP">GitHub</a></div></nav>
+<nav><div class="vimp"><span class="vi sun">VI</span><span class="dp"><i></i><i></i></span><span>MP</span></div><div class="l caps"><a href="#instalar">Install</a><a href="#servidores">Servers</a><a href="#host">Host</a><a href="https://resources.vimp.app">Resources</a><a href="#comunidad">Community</a><a href="https://github.com/bcortezf/VI-MP">GitHub</a></div></nav>
 <header class="hero"><div class="disc"></div><div class="vimp"><span class="vi sun">VI</span><span class="dp"><i></i><i></i></span><span>MP</span></div><span class="sig">multiplayer</span>
 <p class="lead">A community multiplayer for GTA VI. Dedicated servers, Lua resources with the FiveM model and a launcher that updates itself. Works with any port: larp, Vodka, VIctory and more.</p>
 <div class="btns"><a class="btn b1" href="/download" data-dl="stable">Download for Windows</a><a class="btn b2" href="https://discord.gg/PAAVfqVw6M">Join the Discord</a><a class="btn b2" href="https://github.com/bcortezf/VI-MP">Source on GitHub</a></div>
@@ -76,6 +81,8 @@ footer .soc{display:flex;flex-wrap:wrap;gap:8px 26px;margin-bottom:14px;font-siz
 <li><div><b>Go public.</b> Add <code>set sv_master 1</code> to <code>server.cfg</code> and it shows up in everyone's Public tab and in the list above.</div></li></ol>
 <div class="btns"><a class="btn b1" href="/host">Read the hosting guide</a></div>
 <p class="dlnote">Passwords, admins, resources and <code>resources.key</code>, versions and troubleshooting are all in the guide.</p></section>
+<section id="resources"><div class="head"><h2>Resources</h2><div class="stripe"><i></i><i></i><i></i></div></div><p class="sub">Scripts for your server, pages and themes for players. Install them from the launcher's <b>Resources</b> tab, or browse them on <a href="https://resources.vimp.app">resources.vimp.app</a>.</p>
+<div id="res"><div class="empty">Loading…</div></div><div class="more"><a class="btn b2" href="https://resources.vimp.app">See all resources →</a></div></section>
 <section id="comunidad"><div class="head"><h2>Community</h2><div class="stripe"><i></i><i></i><i></i></div></div><p class="sub">Find people to play with, get help and follow development.</p>
 <div class="grid">
 <a class="card" href="https://discord.gg/PAAVfqVw6M"><h3>Discord</h3><p>Announcements, help with setup and players looking for a server.</p><span class="go">discord.gg/PAAVfqVw6M →</span></a>
@@ -131,4 +138,17 @@ var t=document.createElement("table");t.innerHTML="<tr><th>Name</th><th>Players<
 l.forEach(function(s){var tr=t.insertRow();[s.name,s.players+(s.max_players?" / "+s.max_players:""),s.version,s.ip+":"+s.port].forEach(function(v){tr.insertCell().textContent=v});
 if(s.official){var b=document.createElement("span");b.className="official";b.title="Run by the VI:MP team";b.textContent="OFFICIAL";tr.cells[0].appendChild(b)}});
 el.textContent="";el.appendChild(t)}).catch(function(){document.getElementById("srv").innerHTML='<div class="empty">Could not load the list.</div>'});
+
+fetch("https://resources.vimp.app/api/catalog").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+var el=document.getElementById("res"),l=(d.resources||[]).slice(0,9);
+if(!l.length){el.innerHTML='<div class="empty">No resources published yet.</div>';return}
+var g=document.createElement("div");g.className="grid";
+l.forEach(function(r){var a=document.createElement("a");a.className="card";a.href="https://resources.vimp.app/#/r/"+encodeURIComponent(r.name);
+var tg=document.createElement("div");tg.className="rtags";
+function tag(t,c){var x=document.createElement("span");x.className="rtag "+c;x.textContent=t;tg.appendChild(x)}
+tag(r.personal?"PERSONAL":"SERVER",r.personal?"personal":"server");if(r.official)tag("OFFICIAL","off");
+var h=document.createElement("h3");h.textContent=r.title||r.name;var p=document.createElement("p");p.textContent=r.summary||"";
+var m=document.createElement("div");m.className="rmeta";var v=document.createElement("span");v.textContent="v"+r.version;var n=document.createElement("span");n.textContent=(r.downloads||0)+(r.downloads==1?" download":" downloads");m.appendChild(v);m.appendChild(n);
+a.appendChild(tg);a.appendChild(h);a.appendChild(p);a.appendChild(m);g.appendChild(a)});
+el.textContent="";el.appendChild(g)}).catch(function(){document.getElementById("res").innerHTML='<div class="empty">Could not load the resources. <a href="https://resources.vimp.app">Open resources.vimp.app</a>.</div>'});
 </script></body></html>
