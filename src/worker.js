@@ -4,50 +4,44 @@
 //   GET /download       302 to the latest stable Windows download
 //   GET /download/beta  302 to the latest beta (or stable, when no beta is newer)
 //   GET /join/<host>:<port>  the page public/join.html (the Join button of a player's Discord presence)
-// RELEASES_REPO (wrangler.toml) says which repo's releases these are. Answers are cached for 5 minutes.
+// RELEASES_REPO (wrangler.toml) says which repo's releases these are. Answers are cached for 5 minutes; when GitHub
+// does not answer, the last good one stands in (see releases()). GITHUB_TOKEN (optional, a secret set in Cloudflare,
+// never in this repo) gives the requests their own rate limit.
+
+import { fromGitHub, usable } from "./releases.js";
 
 const TTL = 300;
+// When GitHub does not answer (the API's limit for unauthenticated requests is per IP, and Cloudflare's IPs are
+// shared), the last good answer stands in: this data centre's copy (kept 30 days), else the one the deploy took
+// (public/data/release.json, tools/release-snapshot.mjs). It is then served for RETRY seconds before GitHub is
+// asked again, so a refused GitHub is not asked on every visit.
+const LAST_TTL = 30 * 24 * 3600;
+const RETRY = 120;
+const FRESH = "https://vimp.app/__cache/release.json";
+const LAST = "https://vimp.app/__cache/release-last.json";
 
-function pickAsset(rel) {
-  const assets = rel.assets || [];
-  const exe = assets.find((a) => /windows.*\.exe$|setup.*\.exe$/i.test(a.name));
-  const zip = assets.find((a) => /windows.*\.zip$/i.test(a.name));
-  const a = exe || zip;
-  if (!a) return null;
-  return {
-    version: rel.tag_name.replace(/^v/, ""),
-    prerelease: rel.prerelease,
-    kind: a === exe ? "installer" : "zip",
-    file: a.name,
-    size: a.size,
-    url: a.browser_download_url,
-    notes: rel.html_url,
-    date: rel.published_at,
-  };
+const stored = (d, ttl) => new Response(JSON.stringify(d), { headers: { "cache-control": `max-age=${ttl}` } });
+
+async function readJson(res) {
+  if (!res || !res.ok) return null;
+  try { return await res.json(); } catch { return null; }
 }
 
 async function releases(env, ctx) {
   const cache = caches.default;
-  const key = new Request("https://vimp.app/__cache/release.json");
-  const hit = await cache.match(key);
-  if (hit) return hit.json();
-
-  const r = await fetch(`https://api.github.com/repos/${env.RELEASES_REPO}/releases?per_page=30`, {
-    headers: { "user-agent": "vimp.app", accept: "application/vnd.github+json" },
-  });
-  if (!r.ok) throw new Error("github " + r.status);
-  const list = (await r.json()).filter((x) => !x.draft);
-  let stable = null, beta = null;
-  for (const rel of list) {            // newest first
-    const p = pickAsset(rel);
-    if (!p) continue;
-    if (!rel.prerelease && !stable) stable = p;
-    if (rel.prerelease && !beta && !stable) beta = p;   // only a beta newer than the stable one
-    if (stable) break;
+  const hit = await readJson(await cache.match(FRESH));
+  if (usable(hit)) return hit;
+  try {
+    const out = await fromGitHub(env.RELEASES_REPO, env.GITHUB_TOKEN);
+    ctx.waitUntil(Promise.all([cache.put(FRESH, stored(out, TTL)), cache.put(LAST, stored(out, LAST_TTL))]));
+    return out;
+  } catch (e) {
+    const last = (await readJson(await cache.match(LAST))) || (await readJson(await env.ASSETS.fetch(new Request("https://vimp.app/data/release.json"))));
+    if (!usable(last)) throw e;
+    const out = { stable: last.stable || null, beta: last.beta || null };
+    ctx.waitUntil(cache.put(FRESH, stored(out, RETRY)));
+    return out;
   }
-  const out = { stable, beta };
-  ctx.waitUntil(cache.put(key, new Response(JSON.stringify(out), { headers: { "cache-control": `max-age=${TTL}` } })));
-  return out;
 }
 
 export default {

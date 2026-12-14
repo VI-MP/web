@@ -27,6 +27,11 @@ jobs:
       - run: node tools/i18n-check.mjs
       # The launcher's news (public/news.json): a broken file, or an item the launcher would drop, stops the deploy.
       - run: node tools/news-check.mjs
+      # What /release.json and /download answer when GitHub does not answer the Worker (Cloudflare's IPs share
+      # GitHub's rate limit): taken now, with this workflow's own token (tools/release-snapshot.mjs).
+      - run: node tools/release-snapshot.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       # wrangler 4: the action's default (3.90) drops [assets] run_worker_first, which sends /download and
       # /release.json to the Worker. It works today only because no static file has those names; resources.vimp.app,
       # with single-page-application fallback, lost its Discord sign-in that way.

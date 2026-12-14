@@ -1,0 +1,3 @@
+# Written by the deploy (tools/release-snapshot.mjs).
+public/data/release.json
+.wrangler/
