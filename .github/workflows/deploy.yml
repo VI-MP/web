@@ -20,7 +20,8 @@ jobs:
       - uses: actions/checkout@v4
       # vimp.app/host from the main repo's docs/HOSTING.md (tools/build-host.py; GUIDE_REPO and GUIDE_REF say where).
       - run: pip install markdown==3.7 && python3 tools/build-host.py
-      # vimp.app/docs and /natives catalogs from docs/SERVER-API.md, CLIENT-API.md, NATIVES.md and natives-*.json.
+      # vimp.app/docs from the main repo's docs/SERVER-API.md, CLIENT-API.md and NATIVES.md; /natives from
+      # VI-MP/natives' catalog/natives-*.json (NATIVES_REPO, NATIVES_REF), or the main repo's docs/ copy when it cannot.
       - run: python3 tools/build-docs.py
       # The translations first: a broken one stops the deploy (public/locales, TRANSLATING.md).
       - run: node tools/i18n-check.mjs

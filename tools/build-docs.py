@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Builds public/docs.html (vimp.app/docs) and refreshes public/data/natives-*.json
-from the main VI-MP/VI-MP repository's docs/ folder.
+"""Builds public/docs.html (vimp.app/docs) from the main VI-MP/VI-MP repository's docs/ folder, and refreshes
+public/data/natives-*.json (vimp.app/natives) from the VI-MP/natives repository's catalog/ folder. When the natives
+repo cannot be read, or what it gives is not a whole catalog, the main repo's docs/ copy is used instead, and when
+that fails too the checked-in files stay.
 
 Zero external dependencies (Python 3 stdlib only).
 
 Usage:
-    python3 tools/build-docs.py                         # fetches from GitHub (GUIDE_REPO, GUIDE_REF)
+    python3 tools/build-docs.py                         # fetches from GitHub (GUIDE_REPO, GUIDE_REF,
+                                                        #   NATIVES_REPO, NATIVES_REF)
     python3 tools/build-docs.py path/to/VI-MP/docs      # builds from a local docs/ directory
 """
 import html
@@ -20,6 +23,11 @@ REPO = os.environ.get("GUIDE_REPO", "VI-MP/VI-MP")
 REF = os.environ.get("GUIDE_REF", "develop")
 GH = f"https://github.com/{REPO}/blob/{REF}/"
 RAW = f"https://raw.githubusercontent.com/{REPO}/{REF}/docs/"
+NATIVES_REPO = os.environ.get("NATIVES_REPO", "VI-MP/natives")
+NATIVES_REF = os.environ.get("NATIVES_REF", "main")
+NATIVES_RAW = f"https://raw.githubusercontent.com/{NATIVES_REPO}/{NATIVES_REF}/catalog/"
+# Far below today's counts (2054 named, 4775 unnamed): only an empty or cut-off catalog falls under them.
+MIN_NATIVES = 1000
 
 DOCS = [
     ("server", "Server Reference", "SERVER-API.md"),
@@ -39,6 +47,27 @@ def read_doc(local_dir: pathlib.Path | None, filename: str) -> str | None:
     except Exception as e:
         print(f"note: could not fetch {url}: {e}", file=sys.stderr)
         return None
+
+
+def fetch(url: str) -> str | None:
+    try:
+        with urllib.request.urlopen(url, timeout=30) as r:
+            return r.read().decode("utf-8")
+    except Exception as e:
+        print(f"note: could not fetch {url}: {e}", file=sys.stderr)
+        return None
+
+
+def whole_catalog(raw: str) -> bool:
+    """natives-named.json ({..., "natives": [...]}) or natives-unnamed.json ([...]) that parses and is not cut off."""
+    import json
+
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        return False
+    natives = data.get("natives") if isinstance(data, dict) else data
+    return isinstance(natives, list) and len(natives) >= MIN_NATIVES
 
 
 def slugify(text: str) -> str:
@@ -493,14 +522,25 @@ def main():
     out_html.write_text(page, encoding="utf-8", newline="\n")
     print(f"public/docs.html: {'changed' if page != old else 'already up to date'} ({local_dir or f'{REPO}@{REF}'})")
 
-    # Refresh public/data/natives-*.json if available from the same source
+    # Refresh public/data/natives-*.json: from VI-MP/natives first, then the main repo's docs/ (or the local docs/
+    # directory given), keeping the checked-in files when neither has a whole catalog.
     data_dir = ROOT / "public" / "data"
     data_dir.mkdir(parents=True, exist_ok=True)
     for jf in ("natives-named.json", "natives-unnamed.json"):
-        raw = read_doc(local_dir, jf)
-        if raw:
-            (data_dir / jf).write_text(raw, encoding="utf-8", newline="\n")
-            print(f"public/data/{jf}: updated ({len(raw)//1024} KB)")
+        sources = [(f"{local_dir}", lambda: read_doc(local_dir, jf))] if local_dir is not None else [
+            (f"{NATIVES_REPO}@{NATIVES_REF}", lambda: fetch(NATIVES_RAW + jf)),
+            (f"{REPO}@{REF}", lambda: read_doc(None, jf)),
+        ]
+        for where, get in sources:
+            raw = get()
+            if raw and whole_catalog(raw):
+                (data_dir / jf).write_text(raw, encoding="utf-8", newline="\n")
+                print(f"public/data/{jf}: updated from {where} ({len(raw)//1024} KB)")
+                break
+            if raw:
+                print(f"note: {jf} from {where} is not a whole catalog; not used", file=sys.stderr)
+        else:
+            print(f"note: public/data/{jf}: no source had it; keeping the checked-in file", file=sys.stderr)
 
 
 if __name__ == "__main__":
