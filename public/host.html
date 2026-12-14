@@ -226,6 +226,9 @@ ensure admin
 </tr>
 </tbody>
 </table>
+<p>VI:MP itself gives players no commands to make cars or teleport, and the <code>empty</code> world has no traffic: a freeroam
+server that wants them adds a resource (<code>CreateVehicle</code>, <code>SetEntityCoords</code>), for example the trainer, <code>vimp-trainer</code>.
+The default <code>admin</code> resource has <code>/tp</code> and <code>/bring</code>, for admins only.</p>
 <p>Your own resources read their own convars: <code>set</code> is server-only, <code>setr</code> also reaches the players' games, <code>sets</code> is
 also shown in the server list.</p>
 <p>The console takes <code>start</code>/<code>stop</code>/<code>restart</code>/<code>ensure &lt;resource&gt;</code>, <code>refresh</code>, <code>say &lt;text&gt;</code>, <code>players</code>, and the kick

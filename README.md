@@ -27,5 +27,15 @@ source, one `<code>.json` per language, and `languages.json` lists them. A text 
 - The deploy runs the check first, so a broken translation never goes live.
 
 The launcher's own guide is [docs/TRANSLATING.md](https://github.com/bcortezf/VI-MP/blob/develop/docs/TRANSLATING.md).
-The hosting guide (`/host`, `public/host.html`) is still English only: it is built from the main repo's
-`docs/HOSTING.md`.
+The hosting guide (`/host`, `public/host.html`) is still English only.
+
+## The hosting guide (/host)
+
+`public/host.html` is the page around the guide (head, menu, title, buttons, footer); the guide itself comes from
+the main repo's [docs/HOSTING.md](https://github.com/bcortezf/VI-MP/blob/develop/docs/HOSTING.md). Every deploy
+(each push to `main`, once a day at 06:17 UTC, and Actions > Deploy > Run workflow) runs `tools/build-host.py`
+first, which puts the current guide into the page. So a change to the guide reaches vimp.app/host within a day,
+or at once with Run workflow; edit the guide there, not here.
+
+To see it locally: `pip install markdown`, then `python3 tools/build-host.py` (or
+`python3 tools/build-host.py path/to/HOSTING.md` for a copy of yours) and `npx wrangler dev`.
