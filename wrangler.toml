@@ -12,5 +12,5 @@ binding = "ASSETS"
 run_worker_first = ["/release.json", "/download", "/download/*"]
 
 [vars]
-# Where the Windows downloads come from. Change it when the main repo moves to VI-MP/vimp.
-RELEASES_REPO = "bcortezf/VI-MP"
+# Where the Windows downloads come from.
+RELEASES_REPO = "VI-MP/VI-MP"
