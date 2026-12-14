@@ -10,3 +10,22 @@ The VI:MP website: static files in `public/`, served by the Cloudflare Worker `v
 
 The Discord, Fluxer and GitHub links also appear in the launcher's footer (`launcher/app.js` in the main repo): if an
 invite changes, update both places.
+
+## Languages
+
+The home page speaks English, Español, Português (Brasil), Français and Deutsch: the visitor's browser language,
+or the one picked at the top right (`?lang=es` forces one). The texts live in `public/locales/`: `en.json` is the
+source, one `<code>.json` per language, and `languages.json` lists them. A text a language lacks shows in English.
+
+- **Add a language:** copy `en.json` to `public/locales/<code>.json`, translate it, add
+  `{ "code": "<code>", "name": "<its own name>" }` to `languages.json`, run `node tools/i18n-check.mjs`.
+- **Keep** every `{placeholder}` and HTML tag exactly (a link keeps its `href`); names, commands and file names
+  stay as they are. Use the same words the launcher uses in that language (its `launcher/locales/` in the main
+  repo), so "Host server" or "Direct connect" on the page match the buttons players see.
+- **New text on the page:** give its element `data-i18n="key"` (or `data-i18n-html` when it holds tags) and add
+  the key to `en.json`; text made in the script goes through `t("key")`.
+- The deploy runs the check first, so a broken translation never goes live.
+
+The launcher's own guide is [docs/TRANSLATING.md](https://github.com/bcortezf/VI-MP/blob/develop/docs/TRANSLATING.md).
+The hosting guide (`/host`, `public/host.html`) is still English only: it is built from the main repo's
+`docs/HOSTING.md`.
