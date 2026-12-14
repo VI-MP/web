@@ -50,12 +50,14 @@ li:before{content:counter(s);font-family:var(--display);font-weight:900;font-sty
 code{font-family:Consolas,monospace;background:var(--night-3);padding:2px 8px;font-size:14px;color:var(--sun)}
 #srv{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--night-1)}
 th{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--mist-2);font-size:13px;text-align:left;padding:12px 16px;background:var(--night-2)}
-td{padding:13px 16px;border-top:1px solid var(--line);font-family:var(--display);font-weight:600;font-size:19px;letter-spacing:.02em}.official{display:inline-block;margin-left:10px;padding:1px 6px;background:var(--flamingo);color:var(--night-0);font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.1em;vertical-align:3px}td:last-child{color:var(--mist);font-size:16px}
+td{padding:13px 16px;border-top:1px solid var(--line);font-family:var(--display);font-weight:600;font-size:19px;letter-spacing:.02em}.official{display:inline-block;margin-left:10px;padding:1px 6px;background:var(--flamingo);color:var(--night-0);font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.1em;vertical-align:3px}td:nth-child(4){color:var(--mist);font-size:16px}
 #res .card{display:flex;flex-direction:column}#res .card p{flex:1}
 .rtags{margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap}.rtag{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.1em;padding:1px 6px;border:1px solid var(--line);color:var(--mist)}
 .rtag.server{color:var(--sunset);border-color:rgba(255,154,77,.5)}.rtag.personal{color:var(--aqua);border-color:rgba(39,211,195,.45)}.rtag.off{background:var(--flamingo);border-color:var(--flamingo);color:var(--night-0)}
 .rmeta{margin-top:14px;display:flex;justify-content:space-between;font-family:var(--display);font-weight:600;letter-spacing:.04em;color:var(--mist-2);font-size:15px}
 .more{margin-top:26px}
+.btn.join{font-size:13px;padding:7px 24px 7px 14px;white-space:nowrap}td.j{width:1%;padding:8px 16px}
+#hint{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:calc(100% - 32px);background:var(--night-2);border-left:4px solid var(--flamingo);padding:14px 20px;color:var(--sand);font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:10}#hint[hidden]{display:none}
 .empty{background:var(--night-1);border:1px dashed var(--line);padding:26px;color:var(--mist)}
 footer{padding:0 0 50px;color:var(--mist-2);font-size:14px}footer .stripe{margin-bottom:26px;height:8px}
 footer .soc{display:flex;flex-wrap:wrap;gap:8px 26px;margin-bottom:14px;font-size:15px}footer .soc a{color:var(--mist)}footer .soc a:hover{color:var(--sand);text-decoration:none}
@@ -75,7 +77,8 @@ nav .l{display:flex;align-items:center}#lang{margin-left:30px;background:var(--n
 <li><div data-i18n-html="install.2">Open <b>VI-MP</b> from your desktop. The first time, a quick setup asks which build you play with, its folder and your player name.</div></li>
 <li><div data-i18n-html="install.3">Pick a server from the list or create your own with Host server, then press Connect: VI:MP starts the game for you. Full guide in the <a href="https://github.com/bcortezf/VI-MP#readme">README</a>; every file, the zip and older versions are on <a href="https://github.com/bcortezf/VI-MP/releases">GitHub Releases</a>.</div></li></ol></section>
 <section id="servidores"><div class="head"><h2 data-i18n="servers.h">Public servers</h2><div class="stripe"><i></i><i></i><i></i></div></div><p class="sub" data-i18n-html="servers.sub">Live from <a href="https://masterlist.vimp.app/servers">masterlist.vimp.app</a>.</p>
-<div id="srv"><div class="empty" data-i18n="common.loading">Loading…</div></div></section>
+<div id="srv"><div class="empty" data-i18n="common.loading">Loading…</div></div>
+<div id="hint" role="status" data-i18n-html="servers.hint" hidden>VI:MP didn't open? <a href="/download" data-dl="stable">Install VI:MP</a> first (or open it once, if you use the zip), then press Join again.</div></section>
 <section id="host"><div class="head"><h2 data-i18n="host.h">Host your own server</h2><div class="stripe"><i></i><i></i><i></i></div></div><p class="sub" data-i18n="host.sub">No game needed on the machine that hosts: a spare PC or a VPS will do.</p>
 <ol><li><div data-i18n-html="host.1"><b>Start it.</b> In VI:MP, open <b>Host server</b>, pick <b>Network and internet</b> and press <b>Save &amp; start</b>. For an always-on server, run <code>vimp-server --cfg server\server.cfg --bind 0.0.0.0:7788</code> from the release, or use the Pterodactyl egg.</div></li>
 <li><div data-i18n-html="host.2"><b>Open the port.</b> Allow <b>UDP and TCP 7788</b> in the firewall and forward both on your router. Friends join with your IP in <b>Direct connect</b>.</div></li>
@@ -159,10 +162,21 @@ document.addEventListener("click",function(e){
 ready.then(function(){return fetch("https://masterlist.vimp.app/servers")}).then(function(r){return r.json()}).then(function(d){
 var el=document.getElementById("srv"),l=d.servers||[];
 if(!l.length){el.innerHTML='<div class="empty">'+t("servers.none")+'</div>';return}
-var t0=document.createElement("table"),hr=t0.insertRow();["servers.name","servers.players","servers.version","servers.address"].forEach(function(k){var th=document.createElement("th");th.textContent=t(k);hr.appendChild(th)});
+var t0=document.createElement("table"),hr=t0.insertRow();["servers.name","servers.players","servers.version","servers.address"].forEach(function(k){var th=document.createElement("th");th.textContent=t(k);hr.appendChild(th)});hr.appendChild(document.createElement("th"));
 l.forEach(function(s){var tr=t0.insertRow();[s.name,s.players+(s.max_players?" / "+s.max_players:""),s.version,s.ip+":"+s.port].forEach(function(v){tr.insertCell().textContent=v});
-if(s.official){var b=document.createElement("span");b.className="official";b.title=t("tag.official.title");b.textContent=t("tag.official");tr.cells[0].appendChild(b)}});
+if(s.official){var b=document.createElement("span");b.className="official";b.title=t("tag.official.title");b.textContent=t("tag.official");tr.cells[0].appendChild(b)}
+// Join: vimp://connect/<ip>:<port> opens VI:MP on that server (VI:MP 0.3.0-beta.3+, cli/src/link.rs)
+var c=tr.insertCell();c.className="j";if(/^[A-Za-z0-9.-]+$/.test(s.ip)&&/^[0-9]{1,5}$/.test(String(s.port))){var j=document.createElement("a");j.className="btn b1 join";j.href="vimp://connect/"+s.ip+":"+s.port;j.title=t("servers.join.title");j.textContent=t("servers.join");c.appendChild(j)}});
 el.textContent="";el.appendChild(t0)}).catch(function(){document.getElementById("srv").innerHTML='<div class="empty">'+t("servers.error")+'</div>'});
+
+// When nothing takes a Join link the page keeps the focus: then a hint says to install VI:MP.
+(function(){var h=document.getElementById("hint"),left=false,timer=0;
+window.addEventListener("blur",function(){left=true;h.hidden=true});
+document.addEventListener("click",function(e){
+  if(!e.target.closest(".join"))return;
+  left=false;h.hidden=true;clearTimeout(timer);
+  timer=setTimeout(function(){if(!left&&document.hasFocus())h.hidden=false;setTimeout(function(){h.hidden=true},12000)},2500);
+})})();
 
 ready.then(function(){return fetch("https://resources.vimp.app/api/catalog")}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
 var el=document.getElementById("res"),l=(d.resources||[]).slice(0,9);
