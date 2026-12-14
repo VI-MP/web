@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Natives &amp; Scripting API — VI:MP</title>
+<meta name="description" content="Searchable reference for all 6,829 GTA VI game natives, FiveM-compatible CFX functions, VI:MP extensions, and server/client events.">
+<meta name="theme-color" content="#0b0914">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --night-0:#0b0914;--night-1:#131022;--night-2:#1c1730;--night-3:#2a2344;--line:#3a3158;
+  --flamingo:#ff4f8b;--sunset:#ff9a4d;--aqua:#27d3c3;--sun:#ffd166;--sand:#fff3e4;
+  --mist:#a99fc2;--mist-2:#6f668c;--ok:#3ee0a1;--warn:#ffc247;--danger:#ff5a3c;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"Barlow","Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--night-0);color:var(--sand);font:15px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+a{color:var(--aqua);text-decoration:none}a:hover{text-decoration:underline}
+button,input,select{font:inherit;color:inherit}
+
+/* Top bar */
+.topbar{height:58px;background:var(--night-1);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px;gap:16px;position:sticky;top:0;z-index:30}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.vimp{font-family:var(--display);font-weight:900;font-style:italic;font-size:30px;letter-spacing:-.01em;line-height:.8;display:inline-flex;align-items:center;color:var(--sand);white-space:nowrap}
+.vimp:hover{text-decoration:none}
+.vimp .dp{display:inline-flex;flex-direction:column;justify-content:center;gap:.16em;margin:0 .085em 0 .075em;transform:skewX(-12deg);height:.72em}
+.vimp .dp i{display:block;width:.17em;height:.17em}.vimp .dp i:first-child{background:var(--flamingo)}.vimp .dp i:last-child{background:var(--aqua)}
+.vimp .vi.sun{color:transparent;-webkit-background-clip:text;background-clip:text;padding-right:.06em;margin-right:-.06em;background-image:linear-gradient(180deg,var(--sun) 0 30%,var(--sunset) 30% 52%,var(--flamingo) 52% 74%,#c2378f 74% 100%)}
+.btag{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:13px;padding:2px 8px;background:var(--night-3);color:var(--aqua);border-left:3px solid var(--flamingo)}
+.nav{display:flex;align-items:center;gap:22px}
+.nav a{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:15px;color:var(--mist)}
+.nav a:hover,.nav a.active{color:var(--sand);text-decoration:none}
+.nav a.active{color:var(--flamingo)}
+.stats-pill{font-family:var(--mono);font-size:12px;color:var(--mist);background:var(--night-2);border:1px solid var(--line);padding:4px 10px;white-space:nowrap}
+.menu-btn{display:none;background:var(--night-2);border:1px solid var(--line);color:var(--sand);padding:6px 10px;cursor:pointer;font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+
+/* 3-pane workspace */
+.app{display:grid;grid-template-columns:270px 330px 1fr;height:calc(100vh - 58px);overflow:hidden}
+.pane{overflow-y:auto;height:100%}
+.pane::-webkit-scrollbar{width:8px;height:8px}
+.pane::-webkit-scrollbar-track{background:var(--night-0)}
+.pane::-webkit-scrollbar-thumb{background:var(--night-3)}
+.pane::-webkit-scrollbar-thumb:hover{background:var(--line)}
+
+/* Left sidebar: search, filters, namespaces */
+.side{background:var(--night-1);border-right:1px solid var(--line);display:flex;flex-direction:column}
+.controls{padding:14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.search-wrap{position:relative}
+.search{width:100%;background:var(--night-0);border:1px solid var(--line);padding:9px 32px 9px 11px;font-size:14px;color:var(--sand);outline:none}
+.search:focus{border-color:var(--aqua)}
+.search-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--mist);cursor:pointer;font-size:18px;padding:2px 6px;display:none}
+.search-clear.show{display:block}
+.search-hint{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:11px;color:var(--mist-2);border:1px solid var(--line);padding:0 5px;pointer-events:none}
+.search-clear.show + .search-hint{display:none}
+
+.filter-label{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:11px;color:var(--mist-2);margin-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{background:var(--night-2);border:1px solid var(--line);color:var(--mist);padding:3px 9px;font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.07em;font-size:12px;cursor:pointer}
+.chip:hover{color:var(--sand);border-color:var(--mist-2)}
+.chip.on{background:var(--flamingo);border-color:var(--flamingo);color:var(--night-0)}
+.chip.on.c-client{background:var(--aqua);border-color:var(--aqua)}
+.chip.on.c-server{background:var(--sunset);border-color:var(--sunset)}
+.chip.on.c-shared{background:var(--sun);border-color:var(--sun)}
+
+.select-row{display:flex;gap:8px;align-items:center}
+.sel{width:100%;background:var(--night-0);border:1px solid var(--line);padding:5px 8px;font-size:13px;color:var(--sand);cursor:pointer}
+.toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mist);cursor:pointer;user-select:none}
+.toggle input{accent-color:var(--aqua);cursor:pointer}
+
+.ns-list{flex:1;overflow-y:auto;padding:8px 0}
+.ns-sec{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:11px;color:var(--mist-2);padding:10px 14px 4px}
+.ns-item{width:100%;background:none;border:0;text-align:left;padding:6px 14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;color:var(--mist);font-size:13px;border-left:3px solid transparent}
+.ns-item:hover{background:var(--night-2);color:var(--sand)}
+.ns-item.on{background:var(--night-2);color:var(--sand);border-left-color:var(--flamingo);font-weight:600}
+.ns-item .ns-name{font-family:var(--mono);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ns-item .ns-cnt{font-family:var(--mono);font-size:11px;color:var(--mist-2);background:var(--night-0);padding:1px 6px;border-radius:2px}
+.ns-item.on .ns-cnt{color:var(--aqua)}
+
+/* Center list: matching symbols */
+.list-pane{background:var(--night-0);border-right:1px solid var(--line);display:flex;flex-direction:column}
+.list-head{padding:10px 14px;border-bottom:1px solid var(--line);background:var(--night-1);display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--mist)}
+.list-head strong{color:var(--sand);font-family:var(--mono)}
+.items{flex:1;overflow-y:auto}
+.row{width:100%;background:none;border:0;border-bottom:1px solid rgba(58,49,88,.45);padding:9px 14px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px}
+.row:hover{background:var(--night-1)}
+.row.on{background:var(--night-2);box-shadow:inset 3px 0 0 var(--aqua)}
+.row-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.row-name{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--sand);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row.on .row-name{color:var(--aqua)}
+.row-meta{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mist-2)}
+.row-ns{font-family:var(--mono);font-size:11px;color:var(--mist)}
+.dot{display:inline-block;padding:0 5px;font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;line-height:1.45;flex:none}
+.dot.client{background:rgba(39,211,195,.16);color:var(--aqua);border:1px solid rgba(39,211,195,.4)}
+.dot.server{background:rgba(255,154,77,.16);color:var(--sunset);border:1px solid rgba(255,154,77,.4)}
+.dot.shared{background:rgba(255,209,102,.16);color:var(--sun);border:1px solid rgba(255,209,102,.4)}
+.dot.event{background:rgba(255,79,139,.18);color:var(--flamingo);border:1px solid rgba(255,79,139,.45)}
+.dot.vimp{background:var(--flamingo);color:var(--night-0)}
+.dot.verified{background:rgba(62,224,161,.16);color:var(--ok);border:1px solid rgba(62,224,161,.4)}
+.dot.corroborated{background:rgba(39,211,195,.14);color:var(--aqua);border:1px solid rgba(39,211,195,.35)}
+.dot.inferred{background:rgba(255,209,102,.14);color:var(--sun);border:1px solid rgba(255,209,102,.35)}
+.dot.guide{background:rgba(169,159,194,.14);color:var(--mist);border:1px solid var(--line)}
+.dot.conflict{background:rgba(255,90,60,.16);color:var(--danger);border:1px solid rgba(255,90,60,.45)}
+.dot.unnamed{background:var(--night-2);color:var(--mist-2);border:1px solid var(--line)}
+.load-more{width:100%;padding:12px;background:var(--night-1);border:0;border-top:1px solid var(--line);color:var(--aqua);font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.1em;cursor:pointer}
+.load-more:hover{background:var(--night-2)}
+.empty-msg{padding:28px 18px;color:var(--mist);font-size:14px;text-align:center}
+
+/* Right pane: full documentation detail */
+.detail{background:var(--night-0);padding:28px 34px 60px}
+.detail-inner{max-width:860px}
+.stripe{display:flex;height:4px;width:96px;margin:12px 0 20px}.stripe i{display:block;height:100%;transform:skewX(-24deg)}
+.stripe i:nth-child(1){background:var(--flamingo);flex:5}.stripe i:nth-child(2){background:var(--sunset);flex:2;margin-left:3px}.stripe i:nth-child(3){background:var(--aqua);flex:1;margin-left:3px}
+
+.crumb{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;font-family:var(--mono);font-size:12.5px;color:var(--mist-2)}
+.crumb-path span{color:var(--aqua)}
+.d-title{font-family:var(--mono);font-size:clamp(22px,2.5vw,30px);font-weight:600;color:var(--sand);word-break:break-word}
+.badges{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 18px}
+.badges .dot{font-size:12px;padding:2px 8px}
+.hash-btn{background:var(--night-2);border:1px solid var(--line);color:var(--sun);font-family:var(--mono);font-size:12px;padding:2px 8px;cursor:pointer}
+.hash-btn:hover{border-color:var(--sun)}
+.act-btn{background:var(--night-2);border:1px solid var(--line);color:var(--mist);font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:12.5px;padding:4px 10px;cursor:pointer}
+.act-btn:hover{color:var(--sand);border-color:var(--aqua)}
+.act-btn.ok{border-color:var(--ok);color:var(--ok)}
+
+.raw-name{font-family:var(--mono);font-size:13px;color:var(--mist);margin-bottom:16px}
+.sig-box{background:var(--night-1);border:1px solid var(--line);border-left:4px solid var(--aqua);padding:14px 16px;margin:0 0 20px;position:relative;overflow-x:auto}
+.sig-box pre{font-family:var(--mono);font-size:13.5px;line-height:1.55;color:var(--sand);white-space:pre-wrap;word-break:break-word}
+.sig-box .kw{color:var(--flamingo)}.sig-box .fn{color:var(--aqua)}.sig-box .ty{color:var(--sun)}.sig-box .cm{color:var(--mist-2)}.sig-box .st{color:var(--ok)}
+.copy-top{position:absolute;top:8px;right:8px}
+
+.summary{font-size:16.5px;color:var(--sand);margin-bottom:16px}
+.callout{background:var(--night-1);border-left:4px solid var(--flamingo);padding:12px 16px;margin:0 0 20px;color:var(--mist);font-size:14.5px}
+.callout.info{border-left-color:var(--aqua)}
+.callout.warn{border-left-color:var(--warn)}
+.callout strong{color:var(--sand)}
+
+.sec-h{font-family:var(--display);font-weight:800;text-transform:uppercase;letter-spacing:.09em;font-size:17px;color:var(--sand);margin:24px 0 10px;display:flex;align-items:center;gap:10px}
+.tbl-wrap{overflow-x:auto;margin-bottom:18px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;background:var(--night-1);font-size:14px}
+th{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:12px;color:var(--mist-2);text-align:left;padding:9px 12px;background:var(--night-2)}
+td{padding:9px 12px;border-top:1px solid var(--line);vertical-align:top;color:var(--sand)}
+td code{font-family:var(--mono);font-size:12.5px;background:var(--night-3);padding:1px 6px;color:var(--sun)}
+td.t-type code{color:var(--aqua)}
+td.t-units{color:var(--sunset);font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+td.t-desc{color:var(--mist)}
+
+.aliases{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.alias-chip{font-family:var(--mono);font-size:12.5px;background:var(--night-2);border:1px solid var(--line);padding:2px 8px;color:var(--mist)}
+
+/* Welcome screen when nothing selected */
+.welcome h1{font-family:var(--display);font-weight:900;font-style:italic;text-transform:uppercase;font-size:clamp(38px,5vw,56px);line-height:.95}
+.welcome .lead{color:var(--mist);font-size:16.5px;margin-bottom:22px}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:0 0 26px}
+.kcard{background:var(--night-1);border:1px solid var(--line);border-top:3px solid var(--flamingo);padding:14px 16px}
+.kcard:nth-child(2){border-top-color:var(--aqua)}.kcard:nth-child(3){border-top-color:var(--sunset)}.kcard:nth-child(4){border-top-color:var(--sun)}
+.kcard .kn{font-family:var(--display);font-weight:900;font-size:32px;line-height:1;color:var(--sand)}
+.kcard .kl{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:12.5px;color:var(--mist);margin-top:4px}
+.quick-links{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 24px}
+.qbtn{background:var(--night-2);border:1px solid var(--line);color:var(--aqua);font-family:var(--mono);font-size:13px;padding:6px 11px;cursor:pointer}
+.qbtn:hover{background:var(--night-3);border-color:var(--aqua)}
+.foot-note{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mist-2)}
+
+@media(max-width:1040px){
+  .app{grid-template-columns:240px 270px 1fr}
+  .stats-pill{display:none}
+}
+@media(max-width:820px){
+  .menu-btn{display:inline-block}
+  .nav{display:none}
+  .app{grid-template-columns:1fr;height:auto;min-height:calc(100vh - 58px);overflow:visible}
+  .side{position:fixed;left:0;top:58px;bottom:0;width:min(310px,88vw);z-index:40;transform:translateX(-100%);transition:transform .2s}
+  .side.open{transform:translateX(0);box-shadow:12px 0 36px rgba(0,0,0,.65)}
+  .list-pane{max-height:42vh;border-right:0;border-bottom:1px solid var(--line)}
+  .pane{overflow-y:auto;height:auto}
+  .detail{padding:20px 18px 48px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <button class="menu-btn" id="menuBtn" type="button">Filters</button>
+    <a class="vimp" href="/"><span class="vi sun">VI</span><span class="dp"><i></i><i></i></span><span>MP</span></a>
+    <span class="btag">Natives</span>
+  </div>
+  <nav class="nav">
+    <a href="/">Home</a>
+    <a href="/docs">Docs</a>
+    <a href="/natives" class="active">Natives</a>
+    <a href="/host">Host</a>
+    <a href="https://resources.vimp.app">Resources</a>
+    <a href="https://github.com/VI-MP/VI-MP">GitHub</a>
+  </nav>
+  <div class="stats-pill" id="statsPill">Loading catalog…</div>
+</header>
+
+<div class="app">
+  <!-- Pane 1: Search, filters, namespaces -->
+  <aside class="side pane" id="sidebar">
+    <div class="controls">
+      <div class="search-wrap">
+        <input class="search" id="q" type="search" placeholder="Search name, 0x hash, namespace…" autocomplete="off" spellcheck="false">
+        <button class="search-clear" id="qClear" type="button" aria-label="Clear search">&times;</button>
+        <span class="search-hint">/</span>
+      </div>
+      <div>
+        <div class="filter-label">Runtime side</div>
+        <div class="chips" id="sideChips">
+          <button class="chip on" data-side="all" type="button">All</button>
+          <button class="chip c-client" data-side="client" type="button">Client</button>
+          <button class="chip c-server" data-side="server" type="button">Server</button>
+          <button class="chip c-shared" data-side="shared" type="button">Shared</button>
+        </div>
+      </div>
+      <div>
+        <div class="filter-label">Source</div>
+        <div class="chips" id="srcChips">
+          <button class="chip on" data-src="all" type="button">All</button>
+          <button class="chip" data-src="cfx" type="button">CFX / VI:MP</button>
+          <button class="chip" data-src="event" type="button">Events</button>
+          <button class="chip" data-src="game" type="button">GTA VI</button>
+        </div>
+      </div>
+      <div class="select-row">
+        <select class="sel" id="confSel" aria-label="Confidence filter">
+          <option value="all">Confidence: All</option>
+          <option value="verified">VI:MP &amp; Verified</option>
+          <option value="corroborated">Corroborated</option>
+          <option value="inferred">Inferred</option>
+          <option value="guide">Guide (_)</option>
+          <option value="conflict">Order conflict</option>
+        </select>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="unnamedToggle">
+        <span>Include unnamed (<code>N_0x…</code>)</span>
+      </label>
+    </div>
+    <div class="ns-list" id="nsList"></div>
+  </aside>
+
+  <!-- Pane 2: Filtered entries -->
+  <section class="list-pane pane" aria-label="Matching natives">
+    <div class="list-head">
+      <span id="matchCount">Loading…</span>
+      <span id="activeNsLabel">ALL</span>
+    </div>
+    <div class="items" id="items"></div>
+  </section>
+
+  <!-- Pane 3: Documentation detail -->
+  <main class="detail pane" id="detail">
+    <div class="detail-inner" id="detailInner">
+      <div class="empty-msg">Loading VI:MP native catalog…</div>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  const PAGE_SIZE = 160;
+  const CONF_INFO = {
+    vimp: "Named & verified directly by VI:MP (tools/natives_vimp_names.json).",
+    verified: "Behavior verified by hand in GTA VI build 1.0.2.1.",
+    corroborated: "Community guide name corroborated by C++ sort-order layout.",
+    inferred: "Name inferred from layout bracket and parameter signature.",
+    guide: "Unreviewed community guide name (_... in NativeDB). Test in game.",
+    conflict: "Guide name conflicts with binary sort-order layout — verify carefully.",
+    unnamed: "Known 64-bit native ID and cell signature; not named yet (N_0x...)."
+  };
+  const TYPE_HINTS = {
+    entity: "Translated integer entity handle (0 = invalid)",
+    vector3: "vector3(x, y, z) or 3 floats in meters",
+    int: "32-bit integer (strings are auto-hashed with JOAAT)",
+    uint: "32-bit JOAAT hash or 64-bit GTA VI key ('0x...')",
+    float: "Floating-point number (distances in meters, angles in degrees)",
+    bool: "Boolean (true / false)",
+    any: "Untyped VM cell (value, string, or Citizen.PointerValue*)"
+  };
+
+  let meta = null;
+  let allRecords = [];
+  let byKey = new Map();
+  let unnamedLoaded = false;
+  let unnamedLoading = null;
+  let filtered = [];
+  let shownLimit = PAGE_SIZE;
+  let selectedKey = null;
+
+  const state = {
+    q: "",
+    side: "all",
+    src: "all",
+    conf: "all",
+    ns: "ALL",
+    unnamed: false
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+
+  function normalizeCfx(item) {
+    const ns = "CFX:" + item.category;
+    const key = "cfx:" + item.name;
+    const search = [item.name, ...(item.aliases || []), item.category, item.summary, item.notes || ""].join(" ").toLowerCase();
+    return {
+      key, kind: "cfx", name: item.name, rawName: null, id: null,
+      ns, nsGroup: "CFX", category: item.category, side: item.side,
+      origin: item.origin, conf: item.origin === "vimp" ? "vimp" : null,
+      params: item.params || [], returns: item.returns || [],
+      aliases: item.aliases || [], summary: item.summary, notes: item.notes || "",
+      example: item.example || "", search
+    };
+  }
+
+  function normalizeEvent(ev) {
+    const key = "event:" + ev.name;
+    const search = [ev.name, "event", ev.side, ev.summary, ev.notes || ""].join(" ").toLowerCase();
+    return {
+      key, kind: "event", name: ev.name, rawName: null, id: null,
+      ns: "EVENTS", nsGroup: "EVENTS", category: "Events", side: ev.side,
+      origin: "event", conf: null, source: ev.source, cancelable: !!ev.cancelable,
+      params: ev.params || [], returns: [], aliases: [],
+      summary: ev.summary, notes: ev.notes || "", example: ev.example || "", search
+    };
+  }
+
+  function normalizeNative(raw, isUnnamed) {
+    const key = raw.n;
+    const ov = raw.ov || null;
+    const params = ov && ov.params ? ov.params : (raw.p || []).map((t, idx) => ({
+      name: "p" + idx, type: t, units: t === "vector3" ? "meters" : "", desc: TYPE_HINTS[t] || ""
+    }));
+    const returns = ov && ov.returns ? ov.returns : (raw.r ? [{
+      name: "result", type: raw.r, units: raw.r === "vector3" ? "meters" : "", desc: TYPE_HINTS[raw.r] || ""
+    }] : []);
+    const conf = isUnnamed ? "unnamed" : (raw.c || "guide");
+    const search = [raw.n, raw.g || "", raw.id, raw.ns, ov ? ov.summary : ""].join(" ").toLowerCase();
+    return {
+      key, kind: "game", name: raw.n, rawName: raw.g || null, id: raw.id,
+      ns: raw.ns || "_UNNAMED", nsGroup: "GAME", category: raw.ns || "_UNNAMED",
+      side: "client", origin: "gtavi", conf, wrap: !!raw.wrap, unnamed: !!isUnnamed,
+      params, returns, aliases: [],
+      summary: ov ? ov.summary : (isUnnamed ? "Unnamed GTA VI game native callable via Lua global or Citizen.InvokeNative." : ("GTA VI game native in namespace " + (raw.ns || "_UNNAMED") + ".")),
+      notes: ov ? (ov.notes || "") : "",
+      example: ov ? (ov.example || "") : "",
+      search
+    };
+  }
+
+  function buildLuaSignature(r) {
+    if (r.kind === "event") {
+      const pNames = r.params.map((p) => p.name).join(", ");
+      return `AddEventHandler('${r.name}', function(${pNames})\n    -- source: ${r.source}\nend)`;
+    }
+    const args = r.params.map((p) => p.name + (p.optional ? "?" : "")).join(", ");
+    if (r.returns && r.returns.length) {
+      const rets = r.returns.map((x) => x.name).join(", ");
+      return `local ${rets} = ${r.name}(${args})`;
+    }
+    return `${r.name}(${args})`;
+  }
+
+  function buildLuaExample(r) {
+    if (r.example) return r.example;
+    const sampleVal = (p) => {
+      switch (p.type) {
+        case "entity": return "PlayerPedId()";
+        case "vector3": return "vector3(0.0, 0.0, 20.0)";
+        case "bool": return "false";
+        case "float": return "0.0";
+        case "uint": return "0x0";
+        case "int": return "0";
+        default: return "0";
+      }
+    };
+    const callArgs = r.params.map(sampleVal).join(", ");
+    if (r.returns && r.returns.length) {
+      return `local ${r.returns[0].name} = ${r.name}(${callArgs})`;
+    }
+    return `${r.name}(${callArgs})`;
+  }
+
+  function ensureUnnamed() {
+    if (unnamedLoaded) return Promise.resolve();
+    if (unnamedLoading) return unnamedLoading;
+    $("matchCount").textContent = "Loading 4,775 unnamed natives…";
+    unnamedLoading = fetch("/data/natives-unnamed.json")
+      .then((res) => res.json())
+      .then((arr) => {
+        for (const raw of arr) {
+          const rec = normalizeNative(raw, true);
+          allRecords.push(rec);
+          byKey.set(rec.key, rec);
+          byKey.set(rec.id.toLowerCase(), rec);
+        }
+        unnamedLoaded = true;
+      })
+      .catch(() => {});
+    return unnamedLoading;
+  }
+
+  function matchesBase(r) {
+    if (r.unnamed && !state.unnamed) {
+      // Auto-show unnamed if user explicitly searches a hex hash or N_0x prefix
+      const q = state.q;
+      if (!(q.startsWith("0x") || q.startsWith("n_0x"))) return false;
+    }
+    if (state.side !== "all") {
+      if (state.side === "client" && r.side !== "client" && r.side !== "shared") return false;
+      if (state.side === "server" && r.side !== "server" && r.side !== "shared") return false;
+      if (state.side === "shared" && r.side !== "shared") return false;
+    }
+    if (state.src !== "all" && r.kind !== state.src) return false;
+    if (state.conf !== "all") {
+      if (r.kind !== "game") return false;
+      if (state.conf === "verified") {
+        if (r.conf !== "verified" && r.conf !== "vimp") return false;
+      } else if (r.conf !== state.conf) {
+        return false;
+      }
+    }
+    if (state.q) {
+      const terms = state.q.split(/\s+/).filter(Boolean);
+      for (const term of terms) {
+        if (!r.search.includes(term)) return false;
+      }
+    }
+    return true;
+  }
+
+  function renderNamespaces(baseList) {
+    const counts = new Map();
+    let cfxTotal = 0, evTotal = 0;
+    for (const r of baseList) {
+      if (r.kind === "cfx") {
+        cfxTotal++;
+        counts.set(r.ns, (counts.get(r.ns) || 0) + 1);
+      } else if (r.kind === "event") {
+        evTotal++;
+      } else {
+        counts.set(r.ns, (counts.get(r.ns) || 0) + 1);
+      }
+    }
+
+    const mkBtn = (ns, label, count) =>
+      `<button class="ns-item${state.ns === ns ? " on" : ""}" data-ns="${esc(ns)}" type="button">` +
+      `<span class="ns-name">${esc(label)}</span><span class="ns-cnt">${count}</span></button>`;
+
+    let html = mkBtn("ALL", "ALL RESULTS", baseList.length);
+    if (cfxTotal || state.ns.startsWith("CFX")) {
+      html += `<div class="ns-sec">Scripting API (CFX / VI:MP)</div>`;
+      html += mkBtn("CFX:ALL", "CFX (All)", cfxTotal);
+      const cats = [...counts.keys()].filter((k) => k.startsWith("CFX:")).sort();
+      for (const c of cats) html += mkBtn(c, c.slice(4), counts.get(c));
+    }
+    if (evTotal || state.ns === "EVENTS") {
+      html += `<div class="ns-sec">Built-in Events</div>`;
+      html += mkBtn("EVENTS", "Server & Client Events", evTotal);
+    }
+
+    const gameNs = [...counts.keys()]
+      .filter((k) => !k.startsWith("CFX:") && k !== "EVENTS")
+      .sort((a, b) => (a === "_UNNAMED") - (b === "_UNNAMED") || (counts.get(b) - counts.get(a)) || a.localeCompare(b));
+    if (gameNs.length) {
+      html += `<div class="ns-sec">GTA VI Namespaces (${gameNs.length})</div>`;
+      for (const ns of gameNs) html += mkBtn(ns, ns, counts.get(ns));
+    }
+    $("nsList").innerHTML = html;
+  }
+
+  function renderList() {
+    $("matchCount").innerHTML = `<strong>${filtered.length.toLocaleString()}</strong> match${filtered.length === 1 ? "" : "es"}`;
+    $("activeNsLabel").textContent = state.ns === "CFX:ALL" ? "CFX" : state.ns.replace(/^CFX:/, "");
+
+    if (!filtered.length) {
+      $("items").innerHTML = `<div class="empty-msg">No matching functions or natives.<br>Try clearing filters or enabling unnamed (<code>N_0x…</code>).</div>`;
+      return;
+    }
+
+    const slice = filtered.slice(0, shownLimit);
+    let html = "";
+    for (const r of slice) {
+      const badge = r.kind === "event"
+        ? `<span class="dot event">EVENT</span>`
+        : `<span class="dot ${r.side}">${r.side}</span>`;
+      const confBadge = r.conf && r.kind === "game"
+        ? `<span class="dot ${r.conf}">${r.conf}</span>`
+        : (r.origin === "vimp" ? `<span class="dot vimp">VI:MP</span>` : "");
+      html += `<button class="row${r.key === selectedKey ? " on" : ""}" data-key="${esc(r.key)}" type="button">` +
+        `<div class="row-top"><span class="row-name">${esc(r.name)}</span>${badge}</div>` +
+        `<div class="row-meta"><span class="row-ns">${esc(r.category)}</span>${r.id ? `<span>${esc(r.id)}</span>` : ""}${confBadge}</div>` +
+        `</button>`;
+    }
+    if (filtered.length > shownLimit) {
+      html += `<button class="load-more" id="loadMoreBtn" type="button">Show more (${(filtered.length - shownLimit).toLocaleString()} remaining)</button>`;
+    }
+    $("items").innerHTML = html;
+  }
+
+  function renderWelcome() {
+    const c = meta.counts;
+    const popular = ["CreateVehicle", "GiveWeaponToPed", "SetPlayerModel", "SetPlayerOutfit", "UiPromptSetText", "TriggerClientEvent", "TriggerServerEvent", "VimpDbQuery", "SetPlayerRoutingBucket", "SendNUIMessage", "MumbleSetVoiceChannel", "GetEntityCoords", "AddExplosion", "playerConnecting", "weaponDamageEvent"];
+    $("detailInner").innerHTML = `
+      <div class="welcome">
+        <h1>VI:MP Natives Reference</h1>
+        <div class="stripe"><i></i><i></i><i></i></div>
+        <p class="lead">Every FiveM-compatible scripting call, VI:MP extension, built-in event, and GTA VI game native (build <code>${esc(meta.game_build)}</code>) with arguments, units, and copyable Lua snippets.</p>
+        <div class="kgrid">
+          <div class="kcard"><div class="kn">${c.cfx}</div><div class="kl">CFX &amp; VI:MP API</div></div>
+          <div class="kcard"><div class="kn">${c.confirmed.toLocaleString()}</div><div class="kl">Confirmed GTA VI</div></div>
+          <div class="kcard"><div class="kn">${c.guide.toLocaleString()}</div><div class="kl">Guide-named (_)</div></div>
+          <div class="kcard"><div class="kn">${c.total_game.toLocaleString()}</div><div class="kl">Total Game Natives</div></div>
+        </div>
+        <div class="sec-h">Jump to popular calls</div>
+        <div class="quick-links">
+          ${popular.map((p) => `<button class="qbtn" data-jump="${esc(p)}" type="button">${esc(p)}</button>`).join("")}
+        </div>
+        <div class="callout info">
+          <strong>GTA VI vs GTA V — key things to know:</strong><br>
+          • <strong>128-bit entity handles</strong> are translated automatically to integers (<code>0</code> = invalid) by <code>vimp.asi</code>.<br>
+          • <strong>64-bit model &amp; weapon keys:</strong> pass <code>'0x...'</code> strings (e.g. <code>'0x32EDCFD0174003E8'</code>) instead of 32-bit GTA V hashes.<br>
+          • <strong>Native vectors:</strong> VI:MP runs CfxLua (LuaGLM 5.4), so <code>vector3(x, y, z)</code> works everywhere.<br>
+          • <strong>Direct invocation:</strong> press <kbd>/</kbd> to search any name or paste a <code>0x…</code> hash directly.
+        </div>
+        <div class="callout">
+          Looking for <strong>server/client guides, console commands, <code>server.cfg</code> convars, ACE permissions, or <code>vimp.ini</code></strong>? Open the <a href="/docs">Server &amp; Client Docs →</a>
+        </div>
+        <div class="foot-note">${esc(meta.attribution)}</div>
+      </div>`;
+  }
+
+  function renderDetail(r) {
+    if (!r) { renderWelcome(); return; }
+    const sig = buildLuaSignature(r);
+    const ex = buildLuaExample(r);
+    const originLabel = {
+      fivem: "FiveM API", vimp: "VI:MP Extension", wrapper: "VI:MP GTA VI Wrapper",
+      stub: "Compat Stub", gtavi: "GTA VI Native", event: "Built-in Event"
+    }[r.origin] || r.origin;
+
+    const badges = [
+      `<span class="dot ${r.side}">${esc(r.side)}</span>`,
+      `<span class="dot ${r.origin === "vimp" ? "vimp" : (r.kind === "event" ? "event" : "guide")}">${esc(originLabel)}</span>`
+    ];
+    if (r.conf && r.kind === "game") {
+      badges.push(`<span class="dot ${r.conf}" title="${esc(CONF_INFO[r.conf] || "")}">Confidence: ${esc(r.conf)}</span>`);
+    }
+    if (r.kind === "event" && r.cancelable) {
+      badges.push(`<span class="dot conflict">Cancelable (CancelEvent)</span>`);
+    }
+    if (r.id) {
+      badges.push(`<button class="hash-btn" data-copy="${esc(r.id)}" type="button" title="Copy 64-bit native ID">${esc(r.id)}</button>`);
+    }
+
+    let wrapNotice = "";
+    if (r.wrap && r.kind === "game") {
+      const cfxCounterpart = byKey.get("cfx:" + r.name);
+      wrapNotice = `<div class="callout warn"><strong>Wrapped by VI:MP Lua prelude:</strong> calling <code>${esc(r.name)}()</code> invokes VI:MP's client wrapper instead of the raw game native` +
+        (cfxCounterpart ? ` — <a href="#${encodeURIComponent(cfxCounterpart.key)}" data-jump-key="${esc(cfxCounterpart.key)}">view VI:MP wrapper docs →</a>` : ".") +
+        ` You can still call the raw game native via <code>Citizen.InvokeNative(${esc(r.id)}, ...)</code>.</div>`;
+    }
+
+    const paramsHtml = r.params.length ? `
+      <div class="sec-h">Parameters</div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Name</th><th>Type</th><th>Units</th><th>Description</th></tr></thead>
+        <tbody>${r.params.map((p) => `<tr>
+          <td><code>${esc(p.name)}${p.optional ? "?" : ""}</code></td>
+          <td class="t-type"><code>${esc(p.type || "any")}</code></td>
+          <td class="t-units">${esc(p.units || "—")}</td>
+          <td class="t-desc">${esc(p.desc || "—")}</td>
+        </tr>`).join("")}</tbody>
+      </table></div>` : `<div class="sec-h">Parameters</div><p style="color:var(--mist);margin-bottom:16px">None.</p>`;
+
+    const returnsHtml = r.kind === "event"
+      ? `<div class="callout info"><strong>Event context:</strong> <code>source</code> = <code>${esc(r.source)}</code> · Cancelable: <strong>${r.cancelable ? "Yes (call CancelEvent())" : "No"}</strong></div>`
+      : (r.returns && r.returns.length ? `
+        <div class="sec-h">Returns</div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Name</th><th>Type</th><th>Units</th><th>Description</th></tr></thead>
+          <tbody>${r.returns.map((x) => `<tr>
+            <td><code>${esc(x.name || "result")}</code></td>
+            <td class="t-type"><code>${esc(x.type || "any")}</code></td>
+            <td class="t-units">${esc(x.units || "—")}</td>
+            <td class="t-desc">${esc(x.desc || "—")}</td>
+          </tr>`).join("")}</tbody>
+        </table></div>` : `<div class="sec-h">Returns</div><p style="color:var(--mist);margin-bottom:16px"><code>void</code> (no return value).</p>`);
+
+    const aliasesHtml = r.aliases && r.aliases.length ? `
+      <div class="sec-h">Aliases &amp; related</div>
+      <div class="aliases">${r.aliases.map((a) => `<span class="alias-chip">${esc(a)}</span>`).join("")}</div>` : "";
+
+    const invokeSnippet = r.id ? `\n-- Or via Citizen.InvokeNative:\n-- Citizen.InvokeNative(${r.id}, ...)` : "";
+
+    $("detailInner").innerHTML = `
+      <div class="crumb">
+        <div class="crumb-path">${esc(r.nsGroup)} / <span>${esc(r.category)}</span></div>
+        <button class="act-btn" data-copy-link="${esc(r.key)}" type="button">Copy permalink</button>
+      </div>
+      <h1 class="d-title">${esc(r.name)}</h1>
+      <div class="badges">${badges.join("")}</div>
+      ${r.rawName ? `<div class="raw-name">GTA VI NativeDB: <code>${esc(r.rawName)}</code></div>` : ""}
+      <div class="sig-box">
+        <button class="act-btn copy-top" data-copy="${esc(sig)}" type="button">Copy signature</button>
+        <pre>${esc(sig)}</pre>
+      </div>
+      <p class="summary">${esc(r.summary)}</p>
+      ${wrapNotice}
+      ${r.notes ? `<div class="callout info"><strong>Notes:</strong> ${esc(r.notes)}</div>` : ""}
+      ${r.conf && r.kind === "game" ? `<div class="callout${r.conf === "conflict" ? " warn" : ""}"><strong>Confidence (${esc(r.conf)}):</strong> ${esc(CONF_INFO[r.conf] || "")}</div>` : ""}
+      ${paramsHtml}
+      ${returnsHtml}
+      <div class="sec-h">Lua Example</div>
+      <div class="sig-box">
+        <button class="act-btn copy-top" data-copy="${esc(ex)}" type="button">Copy Lua</button>
+        <pre>${esc(ex + invokeSnippet)}</pre>
+      </div>
+      ${aliasesHtml}
+      <div class="foot-note">${esc(meta.attribution)}</div>`;
+  }
+
+  function applyFilters(resetLimit) {
+    if (resetLimit) shownLimit = PAGE_SIZE;
+    const base = allRecords.filter(matchesBase);
+    renderNamespaces(base);
+    if (state.ns === "ALL") {
+      filtered = base;
+    } else if (state.ns === "CFX:ALL") {
+      filtered = base.filter((r) => r.kind === "cfx");
+    } else {
+      filtered = base.filter((r) => r.ns === state.ns);
+    }
+    renderList();
+  }
+
+  function selectRecord(r, pushHash) {
+    selectedKey = r ? r.key : null;
+    renderDetail(r);
+    // Update selected highlight without rebuilding whole list if visible
+    document.querySelectorAll(".row.on").forEach((el) => el.classList.remove("on"));
+    if (r) {
+      const btn = document.querySelector(`.row[data-key="${CSS.escape(r.key)}"]`);
+      if (btn) btn.classList.add("on");
+      if (pushHash) history.replaceState(null, "", "#" + encodeURIComponent(r.key));
+    }
+    $("detail").scrollTop = 0;
+    $("sidebar").classList.remove("open");
+  }
+
+  function jumpToHash() {
+    const raw = decodeURIComponent((location.hash || "").replace(/^#/, "")).trim();
+    if (!raw) { renderWelcome(); return; }
+    let r = byKey.get(raw) || byKey.get("cfx:" + raw) || byKey.get("event:" + raw) || byKey.get(raw.toLowerCase());
+    if (r) {
+      selectRecord(r, false);
+      return;
+    }
+    // Maybe it's an unnamed native hash or N_0x...
+    if (/^(0x|n_0x)/i.test(raw)) {
+      ensureUnnamed().then(() => {
+        state.unnamed = true;
+        $("unnamedToggle").checked = true;
+        applyFilters(true);
+        const found = byKey.get(raw) || byKey.get(raw.toLowerCase());
+        selectRecord(found || null, false);
+      });
+    } else {
+      renderWelcome();
+    }
+  }
+
+  // Wire events
+  let qTimer = null;
+  $("q").addEventListener("input", (e) => {
+    const val = e.target.value;
+    $("qClear").classList.toggle("show", val.length > 0);
+    clearTimeout(qTimer);
+    qTimer = setTimeout(() => {
+      state.q = val.trim().toLowerCase();
+      if ((state.q.startsWith("0x") || state.q.startsWith("n_0x")) && !unnamedLoaded) {
+        ensureUnnamed().then(() => applyFilters(true));
+      } else {
+        applyFilters(true);
+      }
+    }, 90);
+  });
+
+  $("qClear").addEventListener("click", () => {
+    $("q").value = "";
+    $("qClear").classList.remove("show");
+    state.q = "";
+    applyFilters(true);
+    $("q").focus();
+  });
+
+  $("sideChips").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-side]");
+    if (!b) return;
+    state.side = b.dataset.side;
+    $("sideChips").querySelectorAll(".chip").forEach((c) => c.classList.toggle("on", c === b));
+    applyFilters(true);
+  });
+
+  $("srcChips").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-src]");
+    if (!b) return;
+    state.src = b.dataset.src;
+    $("srcChips").querySelectorAll(".chip").forEach((c) => c.classList.toggle("on", c === b));
+    state.ns = "ALL";
+    applyFilters(true);
+  });
+
+  $("confSel").addEventListener("change", (e) => {
+    state.conf = e.target.value;
+    applyFilters(true);
+  });
+
+  $("unnamedToggle").addEventListener("change", (e) => {
+    state.unnamed = e.target.checked;
+    if (state.unnamed && !unnamedLoaded) {
+      ensureUnnamed().then(() => applyFilters(true));
+    } else {
+      applyFilters(true);
+    }
+  });
+
+  $("nsList").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-ns]");
+    if (!b) return;
+    state.ns = b.dataset.ns;
+    applyFilters(true);
+    $("items").scrollTop = 0;
+    $("sidebar").classList.remove("open");
+  });
+
+  $("items").addEventListener("click", (e) => {
+    if (e.target.id === "loadMoreBtn") {
+      shownLimit += PAGE_SIZE;
+      renderList();
+      return;
+    }
+    const row = e.target.closest(".row");
+    if (!row) return;
+    const r = byKey.get(row.dataset.key);
+    if (r) selectRecord(r, true);
+  });
+
+  $("detail").addEventListener("click", (e) => {
+    const copyBtn = e.target.closest("[data-copy]");
+    if (copyBtn) {
+      navigator.clipboard.writeText(copyBtn.dataset.copy).then(() => {
+        const old = copyBtn.textContent;
+        copyBtn.textContent = "Copied!";
+        copyBtn.classList.add("ok");
+        setTimeout(() => { copyBtn.textContent = old; copyBtn.classList.remove("ok"); }, 1200);
+      }).catch(() => {});
+      return;
+    }
+    const linkBtn = e.target.closest("[data-copy-link]");
+    if (linkBtn) {
+      const url = location.origin + location.pathname + "#" + encodeURIComponent(linkBtn.dataset.copyLink);
+      navigator.clipboard.writeText(url).then(() => {
+        const old = linkBtn.textContent;
+        linkBtn.textContent = "Link copied!";
+        linkBtn.classList.add("ok");
+        setTimeout(() => { linkBtn.textContent = old; linkBtn.classList.remove("ok"); }, 1200);
+      }).catch(() => {});
+      return;
+    }
+    const jump = e.target.closest("[data-jump]");
+    if (jump) {
+      const name = jump.dataset.jump;
+      const r = byKey.get("cfx:" + name) || byKey.get("event:" + name) || byKey.get(name);
+      if (r) selectRecord(r, true);
+      return;
+    }
+    const jumpKey = e.target.closest("[data-jump-key]");
+    if (jumpKey) {
+      e.preventDefault();
+      const r = byKey.get(jumpKey.dataset.jumpKey);
+      if (r) selectRecord(r, true);
+    }
+  });
+
+  $("menuBtn").addEventListener("click", () => $("sidebar").classList.toggle("open"));
+
+  // Keyboard shortcuts: '/' focuses search, Up/Down navigates results
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "/" && document.activeElement !== $("q") && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      $("q").focus();
+      $("q").select();
+    } else if (e.key === "Escape" && $("sidebar").classList.contains("open")) {
+      $("sidebar").classList.remove("open");
+    } else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && document.activeElement !== $("q") && filtered.length) {
+      e.preventDefault();
+      const idx = filtered.findIndex((x) => x.key === selectedKey);
+      const next = e.key === "ArrowDown" ? Math.min(filtered.length - 1, idx + 1) : Math.max(0, idx - 1);
+      if (next >= shownLimit) { shownLimit = next + PAGE_SIZE; renderList(); }
+      selectRecord(filtered[next], true);
+      const el = document.querySelector(`.row[data-key="${CSS.escape(filtered[next].key)}"]`);
+      if (el) el.scrollIntoView({ block: "nearest" });
+    }
+  });
+
+  window.addEventListener("hashchange", jumpToHash);
+
+  // Boot: load named catalog
+  fetch("/data/natives-named.json")
+    .then((res) => { if (!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
+    .then((data) => {
+      meta = data.meta;
+      for (const item of data.cfx) {
+        const r = normalizeCfx(item);
+        allRecords.push(r);
+        byKey.set(r.key, r);
+      }
+      for (const ev of data.events) {
+        const r = normalizeEvent(ev);
+        allRecords.push(r);
+        byKey.set(r.key, r);
+      }
+      for (const nat of data.natives) {
+        const r = normalizeNative(nat, false);
+        allRecords.push(r);
+        byKey.set(r.key, r);
+        byKey.set(r.id.toLowerCase(), r);
+      }
+      const c = meta.counts;
+      $("statsPill").textContent = `${c.cfx} API · ${c.named.toLocaleString()} named · ${c.total_game.toLocaleString()} GTA VI`;
+      applyFilters(true);
+      jumpToHash();
+    })
+    .catch((err) => {
+      $("statsPill").textContent = "Catalog error";
+      $("detailInner").innerHTML = `<div class="empty-msg">Could not load native catalog (${esc(err.message)}).</div>`;
+    });
+})();
+</script>
+</body>
+</html>

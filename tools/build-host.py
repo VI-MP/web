@@ -18,7 +18,7 @@ import urllib.request
 
 import markdown
 
-REPO = os.environ.get("GUIDE_REPO", "bcortezf/VI-MP")
+REPO = os.environ.get("GUIDE_REPO", "VI-MP/VI-MP")
 REF = os.environ.get("GUIDE_REF", "develop")
 PAGE = os.path.join(os.path.dirname(__file__), "..", "public", "host.html")
 GH = f"https://github.com/{REPO}/blob/{REF}/"
