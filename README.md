@@ -66,6 +66,14 @@ off in Settings > Updates.
 - The deploy runs `node tools/news-check.mjs` first, so a broken file never goes live. The launcher's side is
   `cli/src/news.rs` in the main repo, and docs/NEWS.md there.
 
+## Join links (/join/<server>)
+
+`vimp.app/join/<host>:<port>` is where the Join button of a player's Discord presence leads (the launcher's
+`cli/src/discord.rs` in VI-MP/VI-MP). The Worker answers every `/join/...` with `public/join.html`, which checks the
+address as the launcher checks a link, opens `vimp://connect/<host>:<port>` once, and offers it again as a button
+next to the download. A server in the masterlist shows its name and players. The page has its own texts in the
+five languages; `public/discord-icon.png` is the picture beside the presence.
+
 ## The hosting guide (/host)
 
 `public/host.html` is the page around the guide (head, menu, title, buttons, footer); the guide itself comes from

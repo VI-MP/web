@@ -1,0 +1,116 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Join a server — VI:MP</title><meta name="description" content="Join a VI:MP server: open it in the VI:MP launcher, or download VI:MP."><meta name="theme-color" content="#0b0914"><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;0,900;1,800;1,900&family=Mr+Dafoe&display=swap">
+<style>
+:root{--night-0:#0b0914;--night-1:#131022;--night-2:#1c1730;--night-3:#2a2344;--line:#3a3158;--flamingo:#ff4f8b;--sunset:#ff9a4d;--aqua:#27d3c3;--sun:#ffd166;--sand:#fff3e4;--mist:#a99fc2;--mist-2:#6f668c;--display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Barlow","Segoe UI",sans-serif;--script:"Mr Dafoe",cursive}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{background:var(--night-0);color:var(--sand);font:17px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--aqua);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1040px;margin:0 auto;padding:0 28px;position:relative}
+.vimp{font-family:var(--display);font-weight:900;font-style:italic;letter-spacing:-.01em;line-height:.8;display:inline-flex;align-items:center;color:var(--sand);white-space:nowrap}
+.vimp .dp{display:inline-flex;flex-direction:column;justify-content:center;gap:.16em;margin:0 .085em 0 .075em;transform:skewX(-12deg);height:.72em}
+.vimp .dp i{display:block;width:.17em;height:.17em}.vimp .dp i:first-child{background:var(--flamingo)}.vimp .dp i:last-child{background:var(--aqua)}
+.vimp .vi.sun{color:transparent;-webkit-background-clip:text;background-clip:text;padding-right:.06em;margin-right:-.06em;background-image:linear-gradient(180deg,var(--sun) 0 30%,var(--sunset) 30% 52%,var(--flamingo) 52% 74%,#c2378f 74% 100%)}
+.stripe{display:flex;height:4px}.stripe i{display:block;height:100%;transform:skewX(-24deg)}
+.stripe i:nth-child(1){background:var(--flamingo);flex:5}.stripe i:nth-child(2){background:var(--sunset);flex:2;margin-left:3px}.stripe i:nth-child(3){background:var(--aqua);flex:1;margin-left:3px}
+.caps{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.12em}
+nav{display:flex;justify-content:space-between;align-items:center;padding:26px 0}nav .vimp{font-size:34px}
+.btn{font-family:var(--display);font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:17px;padding:14px 38px 14px 26px;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.btn:hover{text-decoration:none;filter:brightness(1.1)}
+.b1{background:var(--flamingo);color:var(--night-0)}.b2{background:var(--night-3);color:var(--sand)}
+footer{padding:0 0 50px;color:var(--mist-2);font-size:14px}footer .stripe{margin-bottom:26px;height:8px}
+.soc{display:flex;flex-wrap:wrap;gap:8px 26px;margin-bottom:14px;font-size:15px}footer .soc a{color:var(--mist)}footer .soc a:hover{color:var(--sand);text-decoration:none}
+main{min-height:calc(100vh - 230px);display:flex;flex-direction:column;justify-content:center;padding:40px 0 70px}
+.kick{color:var(--flamingo);font-size:15px}
+h1{font-family:var(--display);font-weight:900;font-style:italic;text-transform:uppercase;font-size:clamp(40px,7vw,76px);line-height:.95;margin:10px 0 18px;overflow-wrap:anywhere}
+.addr{font-family:ui-monospace,Consolas,monospace;color:var(--mist);font-size:16px}
+.meta{display:flex;flex-wrap:wrap;gap:10px 22px;margin:14px 0 0;color:var(--mist);font-size:15px}.meta b{color:var(--sand);font-weight:600}
+.btns{margin-top:34px;display:flex;gap:16px;flex-wrap:wrap}
+.note{margin-top:26px;color:var(--mist-2);font-size:15px;max-width:620px}
+.bad h1{color:var(--mist)}
+#lang{background:var(--night-2);color:var(--sand);border:1px solid var(--line);font:14px var(--body);padding:4px 6px}
+</style></head>
+<body><div class="wrap">
+<nav><a href="/" style="text-decoration:none"><div class="vimp"><span class="vi sun">VI</span><span class="dp"><i></i><i></i></span><span>MP</span></div></a><select id="lang" aria-label="Language"></select></nav>
+<main id="main">
+<div class="kick caps" id="kick"></div>
+<h1 id="title"></h1>
+<div class="addr" id="addr"></div>
+<div class="meta" id="meta"></div>
+<div class="btns" id="btns"></div>
+<p class="note" id="note"></p>
+</main>
+<footer><div class="stripe"><i></i><i></i><i></i></div><div class="soc caps"><a href="https://discord.gg/PAAVfqVw6M">Discord</a><a href="https://fluxer.gg/d1mOVKb1">Fluxer</a><a href="https://github.com/VI-MP/VI-MP">GitHub</a></div><span id="fan"></span></footer></div>
+<script>
+// vimp.app/join/<host>:<port>: where the Join button of a player's Discord presence leads (VI-MP/VI-MP,
+// cli/src/discord.rs). It opens vimp://connect/<host>:<port> (the launcher, cli/src/link.rs) once, offers it again
+// as a button, and VI:MP's download. The address is checked as the launcher checks a link; the masterlist gives
+// the server's name and players when it is listed.
+(function(){
+var T={
+ en:{name:"English",kick:"Join a server",open:"Open in VI:MP",dl:"Download VI:MP",players:"<b>{n}</b> of {max} players",ver:"Version <b>{v}</b>",locked:"Password",note:"Nothing happened? VI:MP opens this server from its launcher (0.3.0 or newer, Windows). Download it, install it, then come back to this page.",badT:"Not a server address",bad:"This link does not name a VI:MP server. The servers are on the home page.",home:"Servers",fan:"VI:MP is an independent community project, not affiliated with Rockstar Games or Take-Two."},
+ es:{name:"Español",kick:"Unirse a un servidor",open:"Abrir en VI:MP",dl:"Descargar VI:MP",players:"<b>{n}</b> de {max} jugadores",ver:"Versión <b>{v}</b>",locked:"Contraseña",note:"¿No pasó nada? VI:MP abre este servidor desde su launcher (0.3.0 o más reciente, Windows). Descárgalo, instálalo y vuelve a esta página.",badT:"No es una dirección de servidor",bad:"Este enlace no indica un servidor de VI:MP. Los servidores están en la página principal.",home:"Servidores",fan:"VI:MP es un proyecto comunitario independiente, sin relación con Rockstar Games ni Take-Two."},
+ "pt-BR":{name:"Português (Brasil)",kick:"Entrar em um servidor",open:"Abrir no VI:MP",dl:"Baixar o VI:MP",players:"<b>{n}</b> de {max} jogadores",ver:"Versão <b>{v}</b>",locked:"Senha",note:"Nada aconteceu? O VI:MP abre este servidor pelo launcher (0.3.0 ou mais novo, Windows). Baixe, instale e volte a esta página.",badT:"Não é um endereço de servidor",bad:"Este link não indica um servidor do VI:MP. Os servidores estão na página inicial.",home:"Servidores",fan:"VI:MP é um projeto independente da comunidade, sem relação com a Rockstar Games ou a Take-Two."},
+ fr:{name:"Français",kick:"Rejoindre un serveur",open:"Ouvrir dans VI:MP",dl:"Télécharger VI:MP",players:"<b>{n}</b> joueurs sur {max}",ver:"Version <b>{v}</b>",locked:"Mot de passe",note:"Rien ne s'est passé ? VI:MP ouvre ce serveur depuis son launcher (0.3.0 ou plus récent, Windows). Téléchargez-le, installez-le, puis revenez sur cette page.",badT:"Pas une adresse de serveur",bad:"Ce lien n'indique pas un serveur VI:MP. Les serveurs sont sur la page d'accueil.",home:"Serveurs",fan:"VI:MP est un projet communautaire indépendant, sans lien avec Rockstar Games ni Take-Two."},
+ de:{name:"Deutsch",kick:"Einem Server beitreten",open:"In VI:MP öffnen",dl:"VI:MP herunterladen",players:"<b>{n}</b> von {max} Spielern",ver:"Version <b>{v}</b>",locked:"Passwort",note:"Nichts passiert? VI:MP öffnet diesen Server über seinen Launcher (0.3.0 oder neuer, Windows). Lade ihn herunter, installiere ihn und komm dann auf diese Seite zurück.",badT:"Keine Serveradresse",bad:"Dieser Link nennt keinen VI:MP-Server. Die Server stehen auf der Startseite.",home:"Server",fan:"VI:MP ist ein unabhängiges Community-Projekt ohne Verbindung zu Rockstar Games oder Take-Two."}
+};
+var saved=null;try{saved=localStorage.getItem("vimp.lang")}catch(e){}
+function pickLang(){var c=[saved].concat(navigator.languages||[navigator.language||"en"]);for(var i=0;i<c.length;i++){var l=c[i];if(!l)continue;if(T[l])return l;var b=String(l).split("-")[0];if(b==="pt")return"pt-BR";if(T[b])return b}return"en"}
+var lang=pickLang();
+function t(k,v){var s=(T[lang]&&T[lang][k])||T.en[k];for(var x in v||{})s=s.split("{"+x+"}").join(v[x]);return s}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+
+// The address, as cli/src/link.rs reads vimp://connect/<host>:<port>: letters, digits, dots and hyphens, a port
+// 1-65535 (7788 when none), nothing after it.
+function server(path){
+ var m=/^\/join\/([^/?#]+)\/?$/.exec(path);if(!m)return null;
+ var a;try{a=decodeURIComponent(m[1])}catch(e){return null}
+ var i=a.lastIndexOf(":"),host=i<0?a:a.slice(0,i),port=i<0?"7788":a.slice(i+1);
+ if(!/^[0-9]{1,5}$/.test(port)||+port<1||+port>65535)return null;
+ if(!host||host.length>253||!/^[A-Za-z0-9.-]+$/.test(host)||/^[.-]|[.-]$/.test(host))return null;
+ return host.toLowerCase()+":"+(+port);
+}
+var addr=server(location.pathname),info=null,tried=false;
+var link=addr&&("vimp://connect/"+addr);
+
+function draw(){
+ document.documentElement.lang=lang;
+ var sel=document.getElementById("lang");
+ sel.innerHTML=Object.keys(T).map(function(k){return'<option value="'+k+'"'+(k===lang?" selected":"")+">"+esc(T[k].name)+"</option>"}).join("");
+ document.getElementById("fan").textContent=t("fan");
+ var main=document.getElementById("main");
+ if(!addr){
+  main.className="bad";document.title=t("badT")+" — VI:MP";
+  document.getElementById("kick").textContent=t("kick");
+  document.getElementById("title").textContent=t("badT");
+  document.getElementById("note").textContent=t("bad");
+  document.getElementById("btns").innerHTML='<a class="btn b1" href="/#servidores">'+esc(t("home"))+"</a>";
+  return;
+ }
+ var name=info&&info.name?info.name:addr;
+ document.title=name+" — VI:MP";
+ document.getElementById("kick").textContent=t("kick");
+ document.getElementById("title").textContent=name;
+ document.getElementById("addr").textContent=info&&info.name?addr:"";
+ var m=[];
+ if(info){if(info.max)m.push(t("players",{n:+info.players||0,max:+info.max}));if(info.version)m.push(t("ver",{v:esc(info.version)}));if(info.locked)m.push(esc(t("locked")))}
+ document.getElementById("meta").innerHTML=m.map(function(x){return"<span>"+x+"</span>"}).join("");
+ document.getElementById("btns").innerHTML='<a class="btn b1" id="open" href="'+esc(link)+'">'+esc(t("open"))+'</a><a class="btn b2" href="/download">'+esc(t("dl"))+"</a>";
+ document.getElementById("note").textContent=t("note");
+}
+document.getElementById("lang").addEventListener("change",function(e){lang=e.target.value;try{localStorage.setItem("vimp.lang",lang)}catch(x){}draw()});
+draw();
+if(addr){
+ // Once, on arrival: the browser asks whether to open VI:MP.
+ setTimeout(function(){if(!tried){tried=true;location.href=link}},400);
+ fetch("https://masterlist.vimp.app/servers").then(function(r){return r.json()}).then(function(d){
+  (d.servers||[]).some(function(s){
+   if(String(s.ip).toLowerCase()+":"+s.port!==addr&&String(s.addr||"").toLowerCase()!==addr)return false;
+   info={name:String(s.name||"").slice(0,80),players:s.players,max:s.max_players||s.max,version:s.version,locked:!!s.locked};return true;
+  });
+  if(info)draw();
+ }).catch(function(){});
+}
+})();
+</script>
+</body></html>
