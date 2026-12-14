@@ -9,7 +9,7 @@ contents list (<div class="toc">) and the guide (<main class="doc">) are rewritt
     python3 tools/build-host.py                      # HOSTING.md from GitHub (GUIDE_REPO, GUIDE_REF)
     python3 tools/build-host.py path/to/HOSTING.md   # a local copy
 
-GUIDE_REPO (default bcortezf/VI-MP) and GUIDE_REF (default develop) say where the guide and the files it links to are.
+GUIDE_REPO (default VI-MP/VI-MP) and GUIDE_REF (default develop) say where the guide and the files it links to are.
 """
 import os
 import re
