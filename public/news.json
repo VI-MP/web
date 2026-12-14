@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "news": [
+    {
+      "id": "v0-3-0",
+      "date": "2026-12-14",
+      "kind": "release",
+      "title": {
+        "en": "VI:MP 0.3.0 is out",
+        "es": "Salió VI:MP 0.3.0",
+        "pt-BR": "Saiu o VI:MP 0.3.0",
+        "fr": "VI:MP 0.3.0 est sorti",
+        "de": "VI:MP 0.3.0 ist da"
+      },
+      "text": {
+        "en": "The F8 console, the first pass of world sync (parked cars, explosions, wrecks, the server's clock and weather), resources downloaded before you join, your own pages and themes, and a Windows installer.\nServers of this version let in only 0.3.0 or newer: the launcher updates itself.",
+        "es": "La consola F8, la primera parte de la sincronización del mundo (autos estacionados, explosiones, restos, la hora y el clima del servidor), recursos descargados antes de entrar, tus propias páginas y temas, y un instalador para Windows.\nLos servidores de esta versión solo dejan entrar la 0.3.0 o más nueva: el launcher se actualiza solo.",
+        "pt-BR": "O console F8, a primeira parte da sincronização do mundo (carros estacionados, explosões, destroços, o horário e o clima do servidor), recursos baixados antes de entrar, suas próprias páginas e temas, e um instalador para Windows.\nOs servidores desta versão só deixam entrar a 0.3.0 ou mais nova: o launcher se atualiza sozinho.",
+        "fr": "La console F8, une première synchronisation du monde (voitures garées, explosions, épaves, l’heure et la météo du serveur), les ressources téléchargées avant d’entrer, vos propres pages et thèmes, et un installateur Windows.\nLes serveurs de cette version n’acceptent que la 0.3.0 ou plus récente : le launcher se met à jour tout seul.",
+        "de": "Die F8-Konsole, der erste Teil der Welt-Synchronisierung (geparkte Autos, Explosionen, Wracks, Uhrzeit und Wetter des Servers), Ressourcen, die vor dem Beitritt geladen werden, eigene Seiten und Themes und ein Windows-Installer.\nServer dieser Version lassen nur 0.3.0 oder neuer herein: Der Launcher aktualisiert sich selbst."
+      },
+      "link": "https://github.com/VI-MP/VI-MP/releases/tag/v0.3.0"
+    }
+  ]
+}

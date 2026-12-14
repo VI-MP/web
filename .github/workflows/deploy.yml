@@ -25,6 +25,8 @@ jobs:
       - run: python3 tools/build-docs.py
       # The translations first: a broken one stops the deploy (public/locales, TRANSLATING.md).
       - run: node tools/i18n-check.mjs
+      # The launcher's news (public/news.json): a broken file, or an item the launcher would drop, stops the deploy.
+      - run: node tools/news-check.mjs
       # wrangler 4: the action's default (3.90) drops [assets] run_worker_first, which sends /download and
       # /release.json to the Worker. It works today only because no static file has those names; resources.vimp.app,
       # with single-page-application fallback, lost its Discord sign-in that way.

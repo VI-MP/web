@@ -26,13 +26,50 @@ source, one `<code>.json` per language, and `languages.json` lists them. A text 
   the key to `en.json`; text made in the script goes through `t("key")`.
 - The deploy runs the check first, so a broken translation never goes live.
 
-The launcher's own guide is [docs/TRANSLATING.md](https://github.com/bcortezf/VI-MP/blob/develop/docs/TRANSLATING.md).
+The launcher's own guide is [docs/TRANSLATING.md](https://github.com/VI-MP/VI-MP/blob/develop/docs/TRANSLATING.md).
 The hosting guide (`/host`, `public/host.html`) is still English only.
+
+## News (the launcher's News tab)
+
+`public/news.json` is what the VI:MP launcher shows in its News tab, at vimp.app/news.json: releases, events and
+maintenance. The launcher asks for it when it opens and every half hour, and counts what the player has not read yet
+on the tab. A `pinned` item also shows above the server list until it is read or closed. Players can turn the news
+off in Settings > Updates.
+
+```json
+{
+  "format": 1,
+  "news": [
+    {
+      "id": "maintenance-2026-12-20",
+      "date": "2026-12-15",
+      "until": "2026-12-20",
+      "kind": "maintenance",
+      "pinned": true,
+      "title": { "en": "Official servers down on Saturday", "es": "Servidores oficiales caídos el sábado" },
+      "text": { "en": "From 10:00 to 12:00 UTC.\nYour progress is kept.", "es": "De 10:00 a 12:00 UTC.\nTu progreso se mantiene." },
+      "link": "https://vimp.app/#comunidad"
+    }
+  ]
+}
+```
+
+- **Newest first**, 20 at most. `id`: a-z, 0-9, `.`, `_`, `-`, never reused (the launcher remembers read items by
+  it). `date` (and `until`, after which it is hidden) as YYYY-MM-DD.
+- `kind`: `info`, `release`, `event` or `maintenance` (its tag and colour). `pinned`: true for what every player
+  should see at once (maintenance, an event today); keep it rare.
+- `title` (120 characters, one line) and `text` (1000, `\n` for a new line) as `{ "<language>": text }` with the
+  codes of `public/locales/languages.json`; English (`en`) is required, and a language without its own shows it.
+  Plain text only: no HTML, no Markdown, no pictures.
+- `link` (optional, "Read more"): HTTPS on vimp.app or a subdomain, `github.com/VI-MP/...`, `discord.gg` or
+  `fluxer.gg` only. The launcher refuses any other address.
+- The deploy runs `node tools/news-check.mjs` first, so a broken file never goes live. The launcher's side is
+  `cli/src/news.rs` in the main repo, and docs/NEWS.md there.
 
 ## The hosting guide (/host)
 
 `public/host.html` is the page around the guide (head, menu, title, buttons, footer); the guide itself comes from
-the main repo's [docs/HOSTING.md](https://github.com/bcortezf/VI-MP/blob/develop/docs/HOSTING.md). Every deploy
+the main repo's [docs/HOSTING.md](https://github.com/VI-MP/VI-MP/blob/develop/docs/HOSTING.md). Every deploy
 (each push to `main`, once a day at 06:17 UTC, and Actions > Deploy > Run workflow) runs `tools/build-host.py`
 first, which puts the current guide into the page. So a change to the guide reaches vimp.app/host within a day,
 or at once with Run workflow; edit the guide there, not here.
