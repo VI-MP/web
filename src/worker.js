@@ -3,6 +3,7 @@
 //   GET /release.json   {stable, beta}: version, kind (installer|zip), file, size, url, notes, date
 //   GET /download       302 to the latest stable Windows download
 //   GET /download/beta  302 to the latest beta (or stable, when no beta is newer)
+//   GET /join/<host>:<port>  the page public/join.html (the Join button of a player's Discord presence)
 // RELEASES_REPO (wrangler.toml) says which repo's releases these are. Answers are cached for 5 minutes.
 
 const TTL = 300;
@@ -52,6 +53,8 @@ async function releases(env, ctx) {
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
+    // Any address: the page checks it, as the launcher checks a vimp:// link.
+    if (url.pathname.startsWith("/join/")) return env.ASSETS.fetch(new Request(new URL("/join", url), req));
     try {
       if (url.pathname === "/release.json") {
         return new Response(JSON.stringify(await releases(env, ctx)), {
