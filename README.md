@@ -2,7 +2,13 @@
 
 The VI:MP website: static files in `public/`, served by the Cloudflare Worker `vimp-web` on `vimp.app`.
 `src/worker.js` only answers `/release.json`, `/download` and `/download/beta` from the latest GitHub release
-(`RELEASES_REPO` in `wrangler.toml`).
+(`RELEASES_REPO` in `wrangler.toml`), and `/join/<server>` (below).
+
+When GitHub does not answer the Worker (its limit for requests without a token is per IP, and Cloudflare's IPs
+are shared), the last good answer stands in: the data centre's own copy, else `public/data/release.json`, which the
+deploy takes with the workflow's token (`tools/release-snapshot.mjs`, not in git). GitHub is then asked again two
+minutes later. An optional `GITHUB_TOKEN` secret on the Worker (a read-only token, set in Cloudflare, never in this
+repo) gives its requests their own limit.
 
 - Edit `public/index.html`. A push to `main` publishes it (`.github/workflows/deploy.yml`), in about a minute.
 - The public server list on the page comes live from [masterlist.vimp.app](https://github.com/VI-MP/masterlist).
