@@ -9,6 +9,11 @@ follows the list in the main repo's develop: a pull request there that moves a s
     python3 tools/build-status.py                         # SYNC-STATUS.md from GitHub (GUIDE_REPO, GUIDE_REF)
     python3 tools/build-status.py path/to/SYNC-STATUS.md  # a local copy
 
+Each row also lists the pull requests of the main repo that move it: open ones as "in progress", merged ones with the
+first release published after the merge. A pull request names its rows on a `Sync: F9, V5` line of its description or
+with IDs in its title, "(F11)" (the main repo's tools/sync_tag.py checks the same). GitHub being unreachable only
+leaves the PRs out.
+
 The % of an area is the average of its rows, the total the average of every row; "active" counts the Off rows
 (written, off by default on the server) as 0 %. The same rule as the file's own "How to read it".
 """
@@ -55,6 +60,81 @@ def changed_on():
     except Exception as e:  # the page is still right without the date
         print(f"build-status: no date ({e})")
         return None
+
+
+def api(url):
+    req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": "vimp-web-build"})
+    token = os.environ.get("GITHUB_TOKEN")
+    if token:
+        req.add_header("Authorization", f"Bearer {token}")
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.load(r)
+
+
+ROW_ID = r"[A-Z]+\d+"
+
+
+def pr_rows(pr):
+    """The IDs a pull request names: its `Sync:` line, then the IDs in parentheses in its title."""
+    body = pr.get("body") or ""
+    line = next((m.group(1) for m in re.finditer(r"(?im)^\s*Sync:[ \t]*(.*)$", body)), "")
+    line = re.sub(r"<!--.*?-->", "", line)
+    ids = re.findall(rf"\b{ROW_ID}\b", line)
+    for t in re.findall(rf"\(({ROW_ID}(?:\s*,\s*{ROW_ID})*)\)", pr.get("title") or ""):
+        ids += re.findall(ROW_ID, t)
+    return ids
+
+
+def fetch_prs():
+    """{row id: [pull request]} newest first; a pull request: number, title, url, author, merged, release (or None).
+    Open and merged pull requests into develop or main; {} when GitHub does not answer."""
+    if len(sys.argv) > 1 and not os.environ.get("GITHUB_TOKEN"):
+        return {}
+    try:
+        prs = []
+        for page in range(1, 6):
+            got = api(f"https://api.github.com/repos/{REPO}/pulls?state=all&sort=updated&direction=desc&per_page=100&page={page}")
+            prs += got
+            if len(got) < 100:
+                break
+        releases = sorted(
+            ((r["published_at"], r["tag_name"]) for r in api(f"https://api.github.com/repos/{REPO}/releases?per_page=100")
+             if r.get("published_at") and not r.get("draft")))
+    except Exception as e:
+        print(f"build-status: no pull requests ({e})")
+        return {}
+    by_row = {}
+    for pr in sorted(prs, key=lambda p: p["number"], reverse=True):
+        merged = pr.get("merged_at")
+        if pr["state"] != "open" and not merged:
+            continue  # closed without merging
+        rows = pr_rows(pr)
+        if not rows:
+            continue
+        release = next((tag for at, tag in releases if merged and at >= merged), None)
+        info = {"number": pr["number"], "title": pr["title"], "url": pr["html_url"],
+                "author": pr["user"]["login"], "merged": bool(merged), "release": release}
+        for r in dict.fromkeys(rows):
+            by_row.setdefault(r, []).append(info)
+    return by_row
+
+
+def chips(prs, limit=4):
+    """The pull requests of one row: open first, then merged, at most `limit` and a count of the rest."""
+    ordered = [p for p in prs if not p["merged"]] + [p for p in prs if p["merged"]]
+    out = []
+    for p in ordered[:limit]:
+        if p["merged"]:
+            text = f'#{p["number"]}' + (f' · {html.escape(p["release"])}' if p["release"] else " · merged")
+            cls = "merged"
+        else:
+            text = f'#{p["number"]} · in progress'
+            cls = "open"
+        tip = html.escape(f'{p["title"]} (@{p["author"]})', quote=True)
+        out.append(f'<a class="pr {cls}" href="{html.escape(p["url"], quote=True)}" title="{tip}">{text}</a>')
+    if len(ordered) > limit:
+        out.append(f'<span class="pr more">+{len(ordered) - limit}</span>')
+    return f'<span class="prs">{"".join(out)}</span>' if out else ""
 
 
 def inline(text):
@@ -108,7 +188,8 @@ def slug(name):
     return re.sub(r"[^\w\- ]", "", name.lower()).strip().replace(" ", "-")
 
 
-def build(md, page, day):
+def build(md, page, day, prs=None):
+    prs = prs or {}
     intro, areas = parse(md)
     every = [r for _, rows in areas for r in rows]
     total, active = avg(every), avg(every, True)
@@ -125,15 +206,17 @@ def build(md, page, day):
             for n, rows in areas) + "</div>")
     body = [markdown.markdown(intro, extensions=["tables"])]
     for name, rows in areas:
-        body.append(f'<h2 id="{slug(name)}">{html.escape(name)} <small>{avg(rows):.0f}%</small></h2>')
+        open_n = len({p["number"] for r in rows for p in prs.get(r[0], []) if not p["merged"]})
+        flag = f' <small class="inprog">{open_n} PR{"s" if open_n != 1 else ""} in progress</small>' if open_n else ""
+        body.append(f'<h2 id="{slug(name)}">{html.escape(name)} <small>{avg(rows):.0f}%</small>{flag}</h2>')
         body.append('<table class="sit"><thead><tr><th>ID</th><th>Situation</th><th>State</th><th>%</th></tr></thead><tbody>')
         for rid, sit, state, notes, pct in rows:
             note = f'<span class="note">{inline(notes)}</span>' if notes else ""
-            body.append(f'<tr><td>{rid}</td><td>{inline(sit)}{note}</td><td><span class="pill {STATES[state]}">{state}</span></td>'
+            body.append(f'<tr><td>{rid}</td><td>{inline(sit)}{note}{chips(prs.get(rid, []))}</td><td><span class="pill {STATES[state]}">{state}</span></td>'
                         f'<td class="pc">{pct}{bar(pct)}</td></tr>')
         body.append("</tbody></table>")
     src = f"https://github.com/{REPO}/blob/{REF}/{PATH}"
-    body.append(f'<p class="src">From <a href="{src}">{PATH}</a> in the VI:MP repository, rebuilt every day.</p>')
+    body.append(f'<p class="src">From <a href="{src}">{PATH}</a> in the VI:MP repository, rebuilt every few hours.</p>')
     page, n1 = re.subn(r'(<div class="sum">).*?(</div><!--/sum-->)', lambda m: m.group(1) + summary + m.group(2), page, count=1, flags=re.S)
     page, n2 = re.subn(r'(<main class="doc status">).*?(</main>)', lambda m: m.group(1) + "".join(body) + m.group(2), page, count=1, flags=re.S)
     if n1 != 1 or n2 != 1:
@@ -150,7 +233,7 @@ if __name__ == "__main__":
         # Not in that branch (yet): the page keeps what it was last built with, and the deploy goes on.
         print(f"public/status.html: kept as it is ({REPO}@{REF} has no {PATH}: {e.code})")
         sys.exit(0)
-    new = build(md, old, changed_on())
+    new = build(md, old, changed_on(), fetch_prs())
     with open(PAGE, "w", encoding="utf-8", newline="") as f:
         f.write(new)
     print(f"public/status.html: {'changed' if new != old else 'already up to date'} ({REPO}@{REF}, "
