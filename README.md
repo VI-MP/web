@@ -90,3 +90,11 @@ or at once with Run workflow; edit the guide there, not here.
 
 To see it locally: `pip install markdown`, then `python3 tools/build-host.py` (or
 `python3 tools/build-host.py path/to/HOSTING.md` for a copy of yours) and `npx wrangler dev`.
+
+## The sync status (/status)
+
+`public/status.html` is built the same way from the main repo's
+[docs/SYNC-STATUS.md](https://github.com/VI-MP/VI-MP/blob/develop/docs/SYNC-STATUS.md): every deploy runs
+`tools/build-status.py`, which writes the summary and the tables from that list. A pull request there that moves a
+situation moves the page within a day of being merged into `develop`. While `develop` has no such file the page keeps
+what it was last built with. Locally: `python3 tools/build-status.py [path/to/SYNC-STATUS.md]`.
