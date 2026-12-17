@@ -108,3 +108,18 @@ what it was last built with. Locally: `python3 tools/build-status.py [path/to/SY
   elsewhere; keep `og:title` and `og:description` the same as the page's title and description. `/docs` takes its
   head from the template in `tools/build-docs.py`, so change it there.
 - The home page also carries JSON-LD (`WebSite`, `Organization`, `SoftwareApplication`). `/join/...` stays `noindex`.
+
+## The header and footer (every page)
+
+Every page has the same header (logo, the menu Play / Host / Develop / Community, the language) and footer, so the
+site reads as one. Their HTML lives once in `tools/site-chrome.py` (the `MENU` list), which writes it into each page
+between `<!-- site-head -->` and `<!-- site-foot -->`; their look is `public/site.css` and their behaviour
+`public/site.js`. Do not edit the copies in the pages: change `tools/site-chrome.py` and run
+`python3 tools/site-chrome.py` (the deploy runs it too). A new menu item needs `nav.<key>` and `nav.<key>.d` in
+`public/locales/*.json`; a new page goes into `PAGES` there. The menu's texts are translated on every page (the
+selector at the top right), the pages' own texts only where the page has them.
+
+resources.vimp.app (VI-MP/resources) has the same header and footer, with links back here:
+`python3 tools/site-chrome.py --print resources --base https://vimp.app` prints them.
+
+An address with no page answers `public/404.html` with a 404 status (`not_found_handling` in `wrangler.toml`).
