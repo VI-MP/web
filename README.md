@@ -98,3 +98,13 @@ To see it locally: `pip install markdown`, then `python3 tools/build-host.py` (o
 `tools/build-status.py`, which writes the summary and the tables from that list. A pull request there that moves a
 situation moves the page within a day of being merged into `develop`. While `develop` has no such file the page keeps
 what it was last built with. Locally: `python3 tools/build-status.py [path/to/SYNC-STATUS.md]`.
+
+## Search engines and link previews
+
+- `public/robots.txt` lets everything be crawled and points to `public/sitemap.xml`, the list of pages to index.
+  A new page goes into the sitemap. Cloudflare adds its own content-signal comments above our robots.txt.
+- Every indexable page has in its `<head>` a canonical link (`https://vimp.app/<page>`, without `.html`), the icons
+  (`favicon.ico`, `icon.png`) and Open Graph / Twitter tags with `og.png` (1280×720) for previews in Discord and
+  elsewhere; keep `og:title` and `og:description` the same as the page's title and description. `/docs` takes its
+  head from the template in `tools/build-docs.py`, so change it there.
+- The home page also carries JSON-LD (`WebSite`, `Organization`, `SoftwareApplication`). `/join/...` stays `noindex`.

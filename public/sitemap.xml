@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The pages of vimp.app that search engines should index (robots.txt points here). Add a new page here. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://vimp.app/</loc></url>
+  <url><loc>https://vimp.app/docs</loc></url>
+  <url><loc>https://vimp.app/natives</loc></url>
+  <url><loc>https://vimp.app/host</loc></url>
+  <url><loc>https://vimp.app/status</loc></url>
+</urlset>
