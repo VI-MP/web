@@ -1,0 +1,5 @@
+# vimp.app: everything may be crawled. /join/<server> pages carry noindex themselves.
+User-agent: *
+Allow: /
+
+Sitemap: https://vimp.app/sitemap.xml
