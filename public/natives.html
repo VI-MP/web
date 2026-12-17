@@ -142,6 +142,14 @@ button,input,select{font:inherit;color:inherit}
 .callout.info{border-left-color:var(--aqua)}
 .callout.warn{border-left-color:var(--warn)}
 .callout strong{color:var(--sand)}
+.cnotes{margin:0 0 20px}
+.cnote{background:var(--night-1);border-left:4px solid var(--sun);padding:12px 16px;margin:0 0 12px;color:var(--mist);font-size:14.5px}
+.cnote h4{font-size:13px;color:var(--sand);margin:0 0 6px;font-weight:600}
+.cnote p{margin:0 0 8px}
+.cnote code{font-size:13px}
+.cnote pre{background:var(--night-0);padding:8px 10px;overflow:auto;margin:0 0 8px}
+.cnote ul{margin:0 0 8px 18px}
+.cnote-add{font-size:13.5px;color:var(--mist)}
 
 .sec-h{font-family:var(--display);font-weight:800;text-transform:uppercase;letter-spacing:.09em;font-size:17px;color:var(--sand);margin:24px 0 10px;display:flex;align-items:center;gap:10px}
 .tbl-wrap{overflow-x:auto;margin-bottom:18px;border:1px solid var(--line)}
@@ -569,6 +577,56 @@ td.t-desc{color:var(--mist)}
       </div>`;
   }
 
+  // Community notes: notes/<id>.md in VI-MP/natives, built into /data/natives-notes.json ({"0x...": "markdown"}).
+  // Loaded once; a missing file only means no notes yet.
+  let notes = null;
+  const notesLoading = fetch("/data/natives-notes.json")
+    .then((res) => (res.ok ? res.json() : {}))
+    .catch(() => ({}))
+    .then((data) => { notes = data && typeof data === "object" ? data : {}; });
+
+  // The small part of Markdown notes use: ## headings, paragraphs, - lists, ``` blocks, `code`, **bold**, [links](https://...).
+  function noteInline(text) {
+    return esc(text)
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/\[([^\]]+)\]\((https:\/\/[^)\s"]+)\)/g, '<a href="$2" target="_blank" rel="noopener nofollow">$1</a>');
+  }
+  function noteHtml(md) {
+    const sections = [];
+    let cur = null, para = [], list = null, code = null;
+    const open = () => { if (!cur) { cur = { head: "", body: [] }; sections.push(cur); } };
+    const flush = () => {
+      if (para.length) { open(); cur.body.push(`<p>${noteInline(para.join(" "))}</p>`); para = []; }
+      if (list) { open(); cur.body.push(`<ul>${list.map((li) => `<li>${noteInline(li)}</li>`).join("")}</ul>`); list = null; }
+    };
+    for (const line of md.split("\n")) {
+      if (code !== null) {
+        if (/^```/.test(line)) { open(); cur.body.push(`<pre>${esc(code.join("\n"))}</pre>`); code = null; }
+        else code.push(line);
+        continue;
+      }
+      if (/^```/.test(line)) { flush(); code = []; continue; }
+      const h = line.match(/^#{1,4}\s+(.*)$/);
+      if (h) { flush(); cur = { head: h[1], body: [] }; sections.push(cur); continue; }
+      const li = line.match(/^\s*[-*]\s+(.*)$/);
+      if (li) { if (para.length) flush(); (list = list || []).push(li[1]); continue; }
+      if (!line.trim()) { flush(); continue; }
+      if (list) flush();
+      para.push(line.trim());
+    }
+    if (code !== null) { open(); cur.body.push(`<pre>${esc(code.join("\n"))}</pre>`); }
+    flush();
+    return sections.map((x) => `<div class="cnote">${x.head ? `<h4>${noteInline(x.head)}</h4>` : ""}${x.body.join("")}</div>`).join("");
+  }
+  function notesSection(r) {
+    if (r.kind !== "game" || !/^0x[0-9a-f]{16}$/i.test(r.id || "")) return "";
+    const id = "0x" + r.id.slice(2).toUpperCase();
+    const md = notes && notes[id];
+    const add = `<p class="cnote-add">Found out something about this native? <a href="https://github.com/VI-MP/natives#contribute-what-you-found" target="_blank" rel="noopener">Add a note</a> (the <code>/vimp</code> skill writes it from your script).</p>`;
+    return `<div class="sec-h">Community notes</div><div class="cnotes">${md ? noteHtml(md) : ""}${add}</div>`;
+  }
+
   function renderDetail(r) {
     if (!r) { renderWelcome(); return; }
     const sig = buildLuaSignature(r);
@@ -649,6 +707,7 @@ td.t-desc{color:var(--mist)}
       ${wrapNotice}
       ${r.notes ? `<div class="callout info"><strong>Notes:</strong> ${esc(r.notes)}</div>` : ""}
       ${r.conf && r.kind === "game" ? `<div class="callout${r.conf === "conflict" ? " warn" : ""}"><strong>Confidence (${esc(r.conf)}):</strong> ${esc(CONF_INFO[r.conf] || "")}</div>` : ""}
+      ${notesSection(r)}
       ${paramsHtml}
       ${returnsHtml}
       <div class="sec-h">Lua Example</div>
@@ -871,6 +930,7 @@ td.t-desc{color:var(--mist)}
       $("statsPill").textContent = `${c.cfx} API · ${c.named.toLocaleString()} named · ${c.total_game.toLocaleString()} GTA VI`;
       applyFilters(true);
       jumpToHash();
+      notesLoading.then(() => { if (selectedKey && byKey.get(selectedKey)) renderDetail(byKey.get(selectedKey)); });
     })
     .catch((err) => {
       $("statsPill").textContent = "Catalog error";
