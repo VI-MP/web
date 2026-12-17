@@ -16,6 +16,7 @@ html{scroll-padding-top:var(--head-h)}
 .site-head nav{display:flex;align-items:center;gap:26px;font-family:var(--display);font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.1em}
 .site-head .grp{display:flex;align-items:center;gap:26px}
 .site-head .dd{position:relative}
+.site-head button{clip-path:none;filter:none;border-radius:0}
 .site-head .dd>button,.site-head .burger{background:none;border:0;margin:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--mist);font-size:15px;cursor:pointer;padding:8px 0;display:inline-flex;align-items:center;gap:7px}
 .site-head .dd>button:after{content:"";width:5px;height:5px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
 .site-head .dd:hover>button,.site-head .dd.open>button,.site-head .dd.cur>button,.site-head a.top:hover,.site-head .burger:hover{color:var(--sand)}
