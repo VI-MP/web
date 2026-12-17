@@ -21,6 +21,13 @@ jobs:
       - uses: actions/checkout@v4
       # vimp.app/host from the main repo's docs/HOSTING.md (tools/build-host.py; GUIDE_REPO and GUIDE_REF say where).
       - run: pip install markdown==3.7 && python3 tools/build-host.py
+      # vimp.app/maps from the main repo's docs/MAPS.md, the same way. Until MAPS.md is in develop the page keeps what it
+      # was last built with (the maps pull request's copy) and the rest of the site still goes out.
+      - run: python3 tools/build-host.py
+        continue-on-error: true
+        env:
+          GUIDE_DOC: MAPS.md
+          GUIDE_PAGE: maps.html
       # vimp.app/status from the main repo's docs/SYNC-STATUS.md (tools/build-status.py; the same GUIDE_REPO and
       # GUIDE_REF). Until that file is in develop, the page keeps what it was last built with. A list it cannot read
       # leaves the page as committed and the rest of the site still goes out; status.yml fails red for it instead.

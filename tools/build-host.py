@@ -10,6 +10,8 @@ contents list (<div class="toc">) and the guide (<main class="doc">) are rewritt
     python3 tools/build-host.py path/to/HOSTING.md   # a local copy
 
 GUIDE_REPO (default VI-MP/VI-MP) and GUIDE_REF (default develop) say where the guide and the files it links to are.
+GUIDE_DOC and GUIDE_PAGE build another page the same way: GUIDE_DOC=MAPS.md GUIDE_PAGE=maps.html gives vimp.app/maps
+from docs/MAPS.md.
 """
 import os
 import re
@@ -20,7 +22,9 @@ import markdown
 
 REPO = os.environ.get("GUIDE_REPO", "VI-MP/VI-MP")
 REF = os.environ.get("GUIDE_REF", "develop")
-PAGE = os.path.join(os.path.dirname(__file__), "..", "public", "host.html")
+DOC = os.environ.get("GUIDE_DOC", "HOSTING.md")
+PAGE_NAME = os.environ.get("GUIDE_PAGE", "host.html")
+PAGE = os.path.join(os.path.dirname(__file__), "..", "public", PAGE_NAME)
 GH = f"https://github.com/{REPO}/blob/{REF}/"
 
 
@@ -28,7 +32,7 @@ def read_guide():
     if len(sys.argv) > 1:
         with open(sys.argv[1], encoding="utf-8") as f:
             return f.read()
-    url = f"https://raw.githubusercontent.com/{REPO}/{REF}/docs/HOSTING.md"
+    url = f"https://raw.githubusercontent.com/{REPO}/{REF}/docs/{DOC}"
     with urllib.request.urlopen(url, timeout=30) as r:
         return r.read().decode("utf-8")
 
@@ -50,7 +54,7 @@ def build(md, page):
     # The title, the intro and the guide's own contents list are left out: the page has its own.
     at = md.find("\n## ")
     if at < 0:
-        raise SystemExit("HOSTING.md has no ## sections")
+        raise SystemExit(f"{DOC} has no ## sections")
     body = md[at + 1:]
     if body.startswith("## Contents"):
         body = body[body.find("\n## ", 1) + 1:]
@@ -64,7 +68,7 @@ def build(md, page):
     page, n1 = re.subn(r'(<div class="toc">).*?(</div>)', lambda m: m.group(1) + toc + m.group(2), page, count=1, flags=re.S)
     page, n2 = re.subn(r'(<main class="doc">).*?(</main>)', lambda m: m.group(1) + html + m.group(2), page, count=1, flags=re.S)
     if n1 != 1 or n2 != 1:
-        raise SystemExit('public/host.html lost its <div class="toc"> or <main class="doc">')
+        raise SystemExit(f'public/{PAGE_NAME} lost its <div class="toc"> or <main class="doc">')
     return page
 
 
@@ -74,4 +78,4 @@ if __name__ == "__main__":
     new = build(read_guide(), old)
     with open(PAGE, "w", encoding="utf-8", newline="") as f:
         f.write(new)
-    print(f"public/host.html: {'changed' if new != old else 'already up to date'} ({REPO}@{REF})")
+    print(f"public/{PAGE_NAME}: {'changed' if new != old else 'already up to date'} ({REPO}@{REF})")

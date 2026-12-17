@@ -1,0 +1,282 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maps and streamed files — VI:MP</title><meta name="description" content="How to put a map on a VI:MP server: GTA6 Mapper and IMZ map files, props from scripts, and the stream/ folder for new models and textures."><meta name="theme-color" content="#0b0914">
+<link rel="canonical" href="https://vimp.app/maps"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="VI:MP"><meta property="og:url" content="https://vimp.app/maps"><meta property="og:title" content="Maps and streamed files — VI:MP"><meta property="og:description" content="How to put a map on a VI:MP server: GTA6 Mapper and IMZ map files, props from scripts, and the stream/ folder for new models and textures."><meta property="og:image" content="https://vimp.app/og.png"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="720"><meta property="og:image:alt" content="VI:MP, multiplayer for GTA VI"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;0,900;1,800;1,900&family=Mr+Dafoe&display=swap">
+<style>
+:root{--night-0:#0b0914;--night-1:#131022;--night-2:#1c1730;--night-3:#2a2344;--line:#3a3158;--flamingo:#ff4f8b;--sunset:#ff9a4d;--aqua:#27d3c3;--sun:#ffd166;--sand:#fff3e4;--mist:#a99fc2;--mist-2:#6f668c;--display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Barlow","Segoe UI",sans-serif;--script:"Mr Dafoe",cursive}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{background:var(--night-0);color:var(--sand);font:17px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--aqua);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1040px;margin:0 auto;padding:0 28px;position:relative}
+.vimp{font-family:var(--display);font-weight:900;font-style:italic;letter-spacing:-.01em;line-height:.8;display:inline-flex;align-items:center;color:var(--sand);white-space:nowrap}
+.vimp .dp{display:inline-flex;flex-direction:column;justify-content:center;gap:.16em;margin:0 .085em 0 .075em;transform:skewX(-12deg);height:.72em}
+.vimp .dp i{display:block;width:.17em;height:.17em}.vimp .dp i:first-child{background:var(--flamingo)}.vimp .dp i:last-child{background:var(--aqua)}
+.vimp .vi.sun{color:transparent;-webkit-background-clip:text;background-clip:text;padding-right:.06em;margin-right:-.06em;background-image:linear-gradient(180deg,var(--sun) 0 30%,var(--sunset) 30% 52%,var(--flamingo) 52% 74%,#c2378f 74% 100%)}
+.stripe{display:flex;height:4px}.stripe i{display:block;height:100%;transform:skewX(-24deg)}
+.stripe i:nth-child(1){background:var(--flamingo);flex:5}.stripe i:nth-child(2){background:var(--sunset);flex:2;margin-left:3px}.stripe i:nth-child(3){background:var(--aqua);flex:1;margin-left:3px}
+.caps{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.12em}
+nav{display:flex;justify-content:space-between;align-items:center;padding:26px 0}nav .vimp{font-size:34px}
+nav .l a{margin-left:30px;color:var(--mist);font-size:15px}nav .l a:hover{color:var(--sand);text-decoration:none}
+.hero{position:relative;padding:70px 0 90px;min-height:560px}
+.disc{position:absolute;right:-60px;top:-20px;width:520px;height:520px;border-radius:50%;overflow:hidden;opacity:.17;background:linear-gradient(180deg,var(--sun) 0 34%,var(--sunset) 34% 54%,var(--flamingo) 54% 72%,#c2378f 72% 100%)}
+.disc:after{content:"";position:absolute;inset:0;top:50%;background:repeating-linear-gradient(180deg,transparent 0 30px,var(--night-0) 30px 40px)}
+.hero .vimp{font-size:clamp(96px,19vw,220px);position:relative}
+.sig{font-family:var(--script);color:var(--flamingo);font-size:clamp(34px,6vw,60px);transform:rotate(-5deg);margin:-14px 0 0 clamp(120px,26vw,300px);text-shadow:0 0 22px rgba(255,79,139,.45);position:relative;display:block;width:max-content}
+.lead{max-width:560px;margin-top:34px;color:var(--mist);font-size:20px;position:relative}
+.btns{margin-top:30px;display:flex;gap:16px;flex-wrap:wrap;position:relative}
+.btn{font-family:var(--display);font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:17px;padding:14px 38px 14px 26px;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.btn:hover{text-decoration:none;filter:brightness(1.1)}
+.dlnote{margin-top:14px;color:var(--mist-2);font-size:15px;position:relative;min-height:1.6em}.dlnote a{color:var(--mist)}.dlnote a:hover{color:var(--sand)}
+dialog{margin:auto;width:min(620px,calc(100vw - 28px));max-height:calc(100vh - 28px);background:var(--night-1);color:var(--sand);border:0;border-top:4px solid var(--flamingo);padding:30px 32px 26px;clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%)}
+dialog::backdrop{background:rgba(11,9,20,.82);backdrop-filter:blur(3px)}
+dialog h2{font-size:34px;display:flex;align-items:center;gap:14px}dialog .sub{margin:12px 0 6px}
+dialog .x{position:absolute;top:14px;right:16px;background:none;border:0;color:var(--mist);font-size:30px;line-height:1;cursor:pointer;padding:4px 8px}dialog .x:hover{color:var(--sand)}
+dialog li{padding:12px 0;gap:16px}dialog li:before{font-size:34px;min-width:26px}dialog li .t{display:block;font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:18px}
+dialog li p{color:var(--mist);font-size:15px}dialog li p b{color:var(--sand);font-weight:600}dialog kbd{font-family:Consolas,monospace;background:var(--night-3);padding:1px 7px;font-size:13px;color:var(--sand)}
+dialog .end{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:20px;font-size:15px;color:var(--mist)}dialog .end .btn{font-size:15px;padding:10px 30px 10px 20px;border:0;cursor:pointer}
+.spin{width:22px;height:22px;border:3px solid var(--night-3);border-top-color:var(--aqua);border-radius:50%;animation:spin .8s linear infinite;flex:none}@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none;border-color:var(--aqua)}}.b1{background:var(--flamingo);color:var(--night-0)}.b2{background:var(--night-3);color:var(--sand)}
+section{padding:56px 0}
+.head{display:flex;align-items:center;gap:18px;margin-bottom:26px}.head .stripe{width:70px}
+h2{font-family:var(--display);font-weight:800;font-style:italic;text-transform:uppercase;font-size:40px;letter-spacing:.01em;line-height:1}
+.sub{color:var(--mist);margin:-10px 0 26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.card{background:var(--night-2);border-top:4px solid var(--flamingo);padding:24px;clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
+.card:nth-child(2){border-color:var(--sunset)}.card:nth-child(3){border-color:var(--aqua)}
+.card h3{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:21px;margin-bottom:6px}.card p{color:var(--mist);font-size:16px}
+a.card{display:block;color:inherit;transition:transform .15s,background .15s}a.card:hover{text-decoration:none;transform:translateY(-3px);background:var(--night-3)}
+.card .go{display:block;margin-top:14px;font-family:var(--display);font-weight:700;letter-spacing:.04em;font-size:17px;color:var(--aqua)}
+ol{list-style:none;counter-reset:s}li{counter-increment:s;display:flex;gap:20px;padding:16px 0;border-bottom:1px solid var(--line)}
+li:before{content:counter(s);font-family:var(--display);font-weight:900;font-style:italic;font-size:44px;line-height:.9;color:var(--flamingo);min-width:34px}
+code{font-family:Consolas,monospace;background:var(--night-3);padding:2px 8px;font-size:14px;color:var(--sun)}
+#srv{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--night-1)}
+th{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--mist-2);font-size:13px;text-align:left;padding:12px 16px;background:var(--night-2)}
+td{padding:13px 16px;border-top:1px solid var(--line);font-family:var(--display);font-weight:600;font-size:19px;letter-spacing:.02em}.official{display:inline-block;margin-left:10px;padding:1px 6px;background:var(--flamingo);color:var(--night-0);font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.1em;vertical-align:3px}td:last-child{color:var(--mist);font-size:16px}
+.empty{background:var(--night-1);border:1px dashed var(--line);padding:26px;color:var(--mist)}
+footer{padding:0 0 50px;color:var(--mist-2);font-size:14px}footer .stripe{margin-bottom:26px;height:8px}
+footer .soc{display:flex;flex-wrap:wrap;gap:8px 26px;margin-bottom:14px;font-size:15px}footer .soc a{color:var(--mist)}footer .soc a:hover{color:var(--sand);text-decoration:none}
+@media(max-width:600px){nav .l a:not(:last-child){display:none}.disc{opacity:.1}}
+.doc{max-width:860px}.doc h2{margin:56px 0 18px;font-size:34px;scroll-margin-top:20px}.doc h2:first-child{margin-top:10px}
+.doc h3{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:20px;margin:30px 0 10px;color:var(--sand)}
+.doc p{margin:0 0 14px;color:var(--sand)}.doc ul,.doc ol{margin:0 0 16px 22px}.doc ul li,.doc ol li{display:list-item;border:0;padding:3px 0;counter-increment:none}
+.doc ol{list-style:decimal}.doc ul{list-style:square}.doc li:before{content:none}.doc li::marker{color:var(--flamingo)}
+.doc pre{background:var(--night-1);border-left:4px solid var(--aqua);padding:16px 20px;overflow-x:auto;margin:0 0 18px}.doc pre code{background:none;padding:0;color:var(--sand);font-size:14px;line-height:1.55}
+.doc table{margin:0 0 20px;font-size:15px}.doc td{font-family:var(--body);font-weight:400;font-size:15px;letter-spacing:0;vertical-align:top}.doc td:last-child{color:var(--sand);font-size:15px}.doc td:first-child{white-space:nowrap}
+.doc strong{color:#fff}
+.pagehead{padding:30px 0 10px}.pagehead h1{font-family:var(--display);font-weight:900;font-style:italic;text-transform:uppercase;font-size:clamp(48px,8vw,86px);line-height:.95}
+.pagehead .lead{margin-top:18px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 20px}.toc a{background:var(--night-2);color:var(--mist);padding:6px 14px;font-size:14px;font-family:var(--display);font-weight:600;letter-spacing:.04em;text-transform:uppercase}.toc a:hover{color:var(--sand);text-decoration:none;background:var(--night-3)}
+.back{margin:50px 0 60px}
+@media(max-width:600px){.doc td:first-child{white-space:normal}}
+</style></head><body><div class="wrap">
+<nav><a href="/" style="text-decoration:none"><div class="vimp"><span class="vi sun">VI</span><span class="dp"><i></i><i></i></span><span>MP</span></div></a><div class="l caps"><a href="/#instalar">Install</a><a href="/#servidores">Servers</a><a href="/host">Host</a><a href="/maps">Maps</a><a href="/status">Status</a><a href="/docs">Docs</a><a href="/natives">Natives</a><a href="/#comunidad">Community</a><a href="https://github.com/VI-MP/VI-MP">GitHub</a></div></nav>
+<header class="pagehead"><h1>Maps and streamed files</h1><div class="stripe" style="width:120px;margin-top:18px"><i></i><i></i><i></i></div>
+<p class="lead">Put a map on your server: props placed from a GTA6 Mapper or IMZ Map Editor file, props made by scripts, and new models, textures and archetypes from a resource's <code>stream/</code> folder, as in FiveM. A server with no map and no <code>stream/</code> folder changes nothing. <b>New:</b> maps and streaming come with the next VI:MP beta; until then they need a build with them. The full reference is <a href="https://github.com/VI-MP/VI-MP/blob/develop/docs/MAPS.md">docs/MAPS.md</a>.</p>
+<div class="toc"><a href="#a-gta6-mapper-export-step-by-step">A GTA6 Mapper export, step by step</a><a href="#map-files">Map files</a><a href="#streamed-files">Streamed files</a></div></header>
+<main class="doc"><h2 id="a-gta6-mapper-export-step-by-step">A GTA6 Mapper export, step by step</h2>
+<p>GTA6 Mapper's <strong>Export</strong> writes a folder like this:</p>
+<pre><code>Mapping - Export - custom props/
+  manifest.json        what the export holds (game build, each file's SHA-256)
+  mapping.rmp          the placements (MAPLOADER_WORLD 3)
+  placements.json      the same placements, for other tools
+  placements.txt
+  stream/
+    am_chairs.ztyp     archetypes (here they replace the game's files of the same name)
+    am_electronics.ztyp
+    addon/
+      mapper_ced54e56a43267ec6015c6edf5a3.zdr   models of its own (P lines name them)
+</code></pre>
+<p>To put it on a server, make a resource of it:</p>
+<ol>
+<li>Make a folder in the server's <code>resources</code>, for example <code>resources/my_map</code>.</li>
+<li>Copy <code>mapping.rmp</code> into <code>my_map/maps/</code> and the whole <code>stream/</code> folder into <code>my_map/</code> (subfolders such as
+   <code>addon/</code> can stay). <code>manifest.json</code>, <code>placements.json</code> and <code>placements.txt</code> are not needed.</li>
+<li>Write <code>my_map/fxmanifest.lua</code>:</li>
+</ol>
+<p>```lua
+   fx_version 'cerulean'
+   game 'gta6'</p>
+<p>map 'maps/mapping.rmp'
+   ```</p>
+<ol>
+<li>Add <code>ensure my_map</code> to <code>server.cfg</code> and start (or restart) the server. Its log says
+   <code>stream: N files (... MB) from the started resources</code>.</li>
+<li>Join from the launcher: it downloads the streamed files before the game opens. In the game the props are made
+   as you come near them.</li>
+</ol>
+<p>What to look for in the logs:</p>
+<table>
+<thead>
+<tr>
+<th>Log</th>
+<th>Line</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Server</td>
+<td><code>stream: 4 files (1.5 MB) from the started resources</code></td>
+<td>the <code>stream/</code> folder was found</td>
+</tr>
+<tr>
+<td><code>vimp_stream.log</code> (in <code>%LOCALAPPDATA%\ViMP\cache\stream</code>)</td>
+<td><code>hooked strPackfileManager::RegisterStreamingFile</code></td>
+<td>the game took the hook</td>
+</tr>
+<tr>
+<td><code>vimp_stream.log</code></td>
+<td><code>bound ...ztyp</code> and <code>intercepted_at_mount</code></td>
+<td>a file that replaces one of the game's</td>
+</tr>
+<tr>
+<td><code>vimp_stream.log</code></td>
+<td><code>registered add-on</code></td>
+<td>a new file (a model of its own)</td>
+</tr>
+<tr>
+<td><code>vimp_stream.log</code></td>
+<td><code>sync: X bound, Y added, ... 0 failed</code></td>
+<td>the summary: nothing failed</td>
+</tr>
+<tr>
+<td>The client's log (<code>mods\vimp-&lt;name&gt;.log</code>)</td>
+<td><code>maps: my_map/maps/mapping.rmp: 6 props, 0 hides</code></td>
+<td>the map was read</td>
+</tr>
+<tr>
+<td>The client's log</td>
+<td><code>maps: 1 maps, 6 props, 4 made now; ... N refused</code></td>
+<td>props made; a refused one is asked for again later</td>
+</tr>
+</tbody>
+</table>
+<p>Tested in game (December 2026): an export of 4 props of the game and 2 of its own models. The 4 props of the game
+appear and all 4 streamed files load (0 failed). The 2 props of its own models (<code>P</code> lines named <code>mapper_...</code>) are
+still refused by the game: the model loads but the prop is not made yet. That is being worked on.</p>
+<h2 id="map-files">Map files</h2>
+<pre><code class="language-lua">-- fxmanifest.lua
+fx_version 'cerulean'
+game 'gta6'
+
+map 'maps/plaza.rmp'
+-- or several: maps { 'maps/plaza.rmp', 'maps/road.xml' }
+</code></pre>
+<p>The server sends the map files with the resource's other client files. When the resource starts, every client reads
+them; when it stops, its props go. Two formats are read (<code>client/mapper.h</code>):</p>
+<ul>
+<li><strong>GTA6 Mapper's export</strong> (<code>.rmp</code>, first line <code>MAPLOADER_WORLD 1</code> to <code>3</code>): <code>A</code> and <code>P</code> lines add a prop, <code>H</code> hides
+  one of the game's own objects, <code>R</code> hides one and puts another in its place. Vehicles in the file are left out.</li>
+<li><strong>IMZ Map Editor's XML</strong> (<code>&lt;IMZMap&gt;</code>, saved by its in-game editor): <code>&lt;Item kind="prop" .../&gt;</code> and <code>&lt;Hide .../&gt;</code>.
+  Vehicles and people are left out.</li>
+</ul>
+<p>Angles in both are degrees. A model is the game's 64-bit key, or a name (turned into its key by the client).</p>
+<p>How the client places them:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A prop is made</td>
+<td>within 150 m, nearest first, 4 a frame at most</td>
+</tr>
+<tr>
+<td>A prop is removed</td>
+<td>past 200 m, or when its resource stops</td>
+</tr>
+<tr>
+<td>Props at once</td>
+<td>400, every map together; a near prop takes the place of one at least 10 m further away</td>
+</tr>
+<tr>
+<td>An object of the game is hidden</td>
+<td>within 80 m (restored past 130 m), 64 at once</td>
+</tr>
+<tr>
+<td>A model the game refuses</td>
+<td>asked again after 600 frames</td>
+</tr>
+</tbody>
+</table>
+<p>A prop of a map is local to each game: it is not synced, but every player has the same file, so everyone sees the
+same props. The client's log says what it loaded (<code>maps: &lt;resource&gt;/&lt;file&gt;: N props, N hides</code>) and, once a minute
+while props change, how many it has made.</p>
+<h3 id="props-from-scripts">Props from scripts</h3>
+<p><code>CreateObject(model, x, y, z, isNetwork, netMissionEntity, dynamic)</code> and <code>CreateObjectNoOffset</code> with the same
+arguments, from a client script's thread: they wait while the game makes the prop, as <code>CreateVehicle</code> does, and
+return its handle (<code>0</code> if the game would not make it). <code>model</code> is a 64-bit key, or a name such as
+<code>'prop_bench_01a'</code>; <code>GetModelKey(name)</code> gives the key of a name. The prop is frozen unless <code>dynamic</code> is true.
+<code>isNetwork</code> is ignored: the prop is local to this game. <code>DeleteObject(obj)</code> removes it.</p>
+<h2 id="streamed-files">Streamed files</h2>
+<p>Put the files in the resource's <code>stream/</code> folder (subfolders are fine; each file's name is what the game sees, so
+two resources cannot stream a file of the same name). A file named as extraction tools name it for no platform
+(<code>bench.#dr</code>, <code>props.#typ</code>) goes out under the game's name (<code>bench.zdr</code>, <code>props.ztyp</code>).</p>
+<p>What is taken is every file type GTA VI has a store for, by the extension its own tables give (<code>proto/src/streamfile.rs</code>):</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Extensions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Models and their parts</td>
+<td><code>zdr</code> drawable, <code>zft</code> fragment, <code>zdd</code> drawable dictionary, <code>ztd</code> texture dictionary, <code>zbn</code> collision, <code>zbdr</code> <code>zbdd</code> <code>zbft</code> <code>zvert</code> <code>zcd</code> <code>zfid</code> <code>ztsl</code></td>
+</tr>
+<tr>
+<td>Archetypes, placements, map data</td>
+<td><code>ztyp</code> archetypes, <code>zmap</code> placements, <code>znv</code> <code>zcov</code> <code>zsp</code> <code>zsm</code> <code>zhdat</code> <code>zmsk</code> <code>zpt</code> <code>zkit</code> <code>zcg</code> <code>zcgc</code> <code>zcps</code></td>
+</tr>
+<tr>
+<td>Metadata</td>
+<td><code>zmt</code> <code>zdatb</code> <code>zldbmt</code> <code>zfc</code> <code>zlfc</code></td>
+</tr>
+<tr>
+<td>Animation and movement</td>
+<td><code>zad</code> <code>zas</code> <code>zasd</code> <code>zascd</code> <code>zpm</code> <code>zpmd</code> <code>zmmd</code> <code>zrd</code> <code>zjd</code> <code>zfd</code> <code>zsmam</code> <code>mrf</code></td>
+</tr>
+<tr>
+<td>Interface movies</td>
+<td><code>gfx</code></td>
+</tr>
+</tbody>
+</table>
+<p>Left out, and said in the server's log: game scripts (<code>zscript</code>; a server's scripts are its resources), nested
+archives (<code>.rpf</code>), the extensions the game names but cannot load (<code>zpl</code>, <code>znd</code>, <code>zsc</code>...), and anything else. Tested in
+game so far: a <code>ztd</code> (taken as a texture dictionary). The other types go the same way through the game's own
+registration, but each still needs a real file tried in game; a streamed <code>zmap</code> in particular may need more than
+being registered before the game shows it. Loose data files the game reads by path (<code>handling.meta</code>, <code>dlclist.xml</code>:
+FiveM's <code>data_file</code>) are not streamed yet.</p>
+<p>Nothing turns streaming on: a started resource with a <code>stream/</code> folder streams. The limits can be set in <code>server.cfg</code>:</p>
+<pre><code>set vimp_stream_max_file_mb 64      # default
+set vimp_stream_max_total_mb 2048   # default
+ensure my_map
+</code></pre>
+<p>New models are only read while the game starts, so the files go before it opens:</p>
+<ol>
+<li>The server lists the files of its started resources at <code>/vimp/stream.json</code> (TCP, the game's port) and serves
+   each by its SHA-256 at <code>/vimp/stream/&lt;sha256&gt;</code>. Files that are not models (<code>.md</code>, <code>.txt</code>, <code>.ini</code>) are left out.</li>
+<li>The launcher downloads what it does not have into <code>%LOCALAPPDATA%\ViMP\cache\stream</code>, checks every hash, lays out
+   the server's set flat (one folder, each file under its own name), and starts the game with <code>VIMP_STREAM_DIR</code> (that set) and <code>VIMP_STREAM_REV</code> (its revision).</li>
+<li><code>vimp_stream.dll</code>, which the launcher puts in the game layer's <code>mods</code> folder, hooks the game's streaming file
+   registration (game build 1.0.2.1 only; it checks the code before it changes it) and adds the files. Its log is
+   <code>vimp_stream.log</code> in the cache folder.</li>
+<li>The game tells the server which revision it has (<code>HELLO_STREAM</code>). A game without the server's revision is
+   refused with a message to join again from the launcher: its world would be missing the server's models. So is a
+   game whose <code>vimp_stream.dll</code> could not hook (another game build, or a game layer that loads no DLL from <code>mods</code>).</li>
+</ol>
+<p>The launcher refuses to join, saying why, when the list holds a file it will not take (a type it does not know, a
+name that is not allowed, two files of one name): it never starts a game with part of a server's files.</p>
+<p>Restarting a resource after changing its streamed files changes the revision; players who join after that get the new
+files, players already in keep theirs until they join again.</p>
+<p>The streaming layer is VISE's vise-vfs (MIT, https://github.com/letilav0/VISE), in <code>client/third_party/vise_vfs</code>.
+OpenVI (https://github.com/TheoBIET/OpenVI) reads the game's RPF9 archives and helps find the names and files to
+work from; files exported or made with any tool can go in <code>stream/</code>.</p></main>
+<div class="btns back"><a class="btn b1" href="/download" >Download VI:MP</a><a class="btn b2" href="https://discord.gg/PAAVfqVw6M">Ask in the Discord</a></div>
+<footer><div class="stripe"><i></i><i></i><i></i></div><div class="soc caps"><a href="https://discord.gg/PAAVfqVw6M">Discord</a><a href="https://fluxer.gg/d1mOVKb1">Fluxer</a><a href="https://github.com/bcortezf/VI-MP">GitHub</a></div>VI:MP is an independent community project, not affiliated with Rockstar Games or Take-Two. Grand Theft Auto is a trademark of its owners. Barlow and Mr Dafoe fonts under SIL OFL 1.1.</footer></div></body></html>
