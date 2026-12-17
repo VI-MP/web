@@ -1,0 +1,4 @@
+# Other addresses for a page (Cloudflare static assets: from to status).
+# vimp.app/sync is what people call the sync status page.
+/sync /status 301
+/sync/ /status 301
