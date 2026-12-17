@@ -17,7 +17,7 @@ a{color:var(--aqua);text-decoration:none}a:hover{text-decoration:underline}
 .stripe i:nth-child(1){background:var(--flamingo);flex:5}.stripe i:nth-child(2){background:var(--sunset);flex:2;margin-left:3px}.stripe i:nth-child(3){background:var(--aqua);flex:1;margin-left:3px}
 .caps{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.12em}
 nav{display:flex;justify-content:space-between;align-items:center;padding:26px 0}nav .vimp{font-size:34px}
-nav .l a{margin-left:30px;color:var(--mist);font-size:15px}nav .l a:hover{color:var(--sand);text-decoration:none}
+nav{position:relative}
 .hero{position:relative;padding:70px 0 90px;min-height:560px}
 .disc{position:absolute;right:-60px;top:-20px;width:520px;height:520px;border-radius:50%;overflow:hidden;opacity:.17;background:linear-gradient(180deg,var(--sun) 0 34%,var(--sunset) 34% 54%,var(--flamingo) 54% 72%,#c2378f 72% 100%)}
 .disc:after{content:"";position:absolute;inset:0;top:50%;background:repeating-linear-gradient(180deg,transparent 0 30px,var(--night-0) 30px 40px)}
@@ -56,7 +56,7 @@ td{padding:13px 16px;border-top:1px solid var(--line);font-family:var(--display)
 .empty{background:var(--night-1);border:1px dashed var(--line);padding:26px;color:var(--mist)}
 footer{padding:0 0 50px;color:var(--mist-2);font-size:14px}footer .stripe{margin-bottom:26px;height:8px}
 footer .soc{display:flex;flex-wrap:wrap;gap:8px 26px;margin-bottom:14px;font-size:15px}footer .soc a{color:var(--mist)}footer .soc a:hover{color:var(--sand);text-decoration:none}
-@media(max-width:600px){nav .l a:not(:last-child){display:none}.disc{opacity:.1}}
+@media(max-width:600px){.disc{opacity:.1}}
 .doc{max-width:860px}.doc h2{margin:56px 0 18px;font-size:34px;scroll-margin-top:20px}.doc h2:first-child{margin-top:10px}
 .doc h3{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:20px;margin:30px 0 10px;color:var(--sand)}
 .doc p{margin:0 0 14px;color:var(--sand)}.doc ul,.doc ol{margin:0 0 16px 22px}.doc ul li,.doc ol li{display:list-item;border:0;padding:3px 0;counter-increment:none}
@@ -69,8 +69,36 @@ footer .soc{display:flex;flex-wrap:wrap;gap:8px 26px;margin-bottom:14px;font-siz
 .toc{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 20px}.toc a{background:var(--night-2);color:var(--mist);padding:6px 14px;font-size:14px;font-family:var(--display);font-weight:600;letter-spacing:.04em;text-transform:uppercase}.toc a:hover{color:var(--sand);text-decoration:none;background:var(--night-3)}
 .back{margin:50px 0 60px}
 @media(max-width:600px){.doc td:first-child{white-space:normal}}
+
+/* The menu: three groups that open on hover, click or keyboard, and one plain link. On a narrow screen it folds into one
+   Menu button with every group open. Same markup and script on every page (index, host, maps, status, docs, natives). */
+.mnav{display:flex;align-items:center;font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.1em}
+.mnav .grp{display:flex;align-items:center;gap:26px}
+.mnav .dd{position:relative}
+.mnav .dd>button,.mnav .burger{background:none;border:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--mist);font-size:15px;cursor:pointer;padding:8px 0;display:inline-flex;align-items:center;gap:7px}
+.mnav .dd>button:after{content:"";width:5px;height:5px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.mnav .dd:hover>button,.mnav .dd.open>button,.mnav .dd.cur>button,.mnav a.top:hover{color:var(--sand)}
+.mnav .dd.open>button:after{transform:translateY(1px) rotate(225deg)}
+.mnav .dd.cur>button span{box-shadow:0 2px 0 var(--flamingo)}
+.mnav a.top{color:var(--mist);font-size:15px;margin:0}.mnav a.top:hover{text-decoration:none}
+.mnav .menu{display:none;position:absolute;top:100%;left:-18px;min-width:270px;background:var(--night-1);border-top:3px solid var(--flamingo);padding:8px 0;z-index:60;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.mnav .dd:hover .menu,.mnav .dd.open .menu{display:block}
+.mnav .menu a{display:block;margin:0;padding:9px 18px;color:var(--sand);font-size:15px;text-decoration:none}
+.mnav .menu a small{display:block;font-family:var(--body);font-weight:400;text-transform:none;letter-spacing:0;color:var(--mist);font-size:13px;line-height:1.35;margin-top:1px}
+.mnav .menu a:hover,.mnav .menu a:focus-visible{background:var(--night-2);text-decoration:none}
+.mnav .menu a[aria-current] span{color:var(--flamingo)}
+.mnav .burger{display:none}
+@media(max-width:760px){
+  .mnav .burger{display:inline-flex}
+  .mnav .grp{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:var(--night-1);border-top:3px solid var(--flamingo);padding:6px 0 10px;z-index:60;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+  .mnav.open .grp{display:flex}
+  .mnav .dd>button,.mnav .dd.cur>button{pointer-events:none;padding:12px 18px 2px;color:var(--mist-2);font-size:13px}.mnav .dd>button:after{display:none}
+  .mnav .dd.cur>button span{box-shadow:none}
+  .mnav .menu{display:block;position:static;box-shadow:none;border:0;padding:0;min-width:0;background:none}
+  .mnav a.top{padding:12px 18px}
+}
 </style></head><body><div class="wrap">
-<nav><a href="/" style="text-decoration:none"><div class="vimp"><span class="vi sun">VI</span><span class="dp"><i></i><i></i></span><span>MP</span></div></a><div class="l caps"><a href="/#instalar">Install</a><a href="/#servidores">Servers</a><a href="/host">Host</a><a href="/maps">Maps</a><a href="/status">Status</a><a href="/docs">Docs</a><a href="/natives">Natives</a><a href="/#comunidad">Community</a><a href="https://github.com/VI-MP/VI-MP">GitHub</a></div></nav>
+<nav><a href="/" style="text-decoration:none"><div class="vimp"><span class="vi sun">VI</span><span class="dp"><i></i><i></i></span><span>MP</span></div></a><div class="l caps mnav"><button class="burger" type="button" aria-expanded="false" aria-controls="navgrp">Menu</button><div class="grp" id="navgrp"><div class="dd"><button type="button" aria-expanded="false"><span>Play</span></button><div class="menu"><a href="/#instalar"><span>Install</span><small>Download the launcher and get started</small></a><a href="/#servidores"><span>Servers</span><small>Join a public server</small></a><a href="https://resources.vimp.app"><span>Resources</span><small>Scripts and themes for your server</small></a></div></div><div class="dd cur"><button type="button" aria-expanded="false"><span>Host</span></button><div class="menu"><a href="/host"><span>Host a server</span><small>Ports, server.cfg and the public list</small></a><a href="/maps" aria-current="page"><span>Maps</span><small>Custom maps and new models</small></a></div></div><div class="dd"><button type="button" aria-expanded="false"><span>Develop</span></button><div class="menu"><a href="/docs"><span>Docs</span><small>The Lua API for resources</small></a><a href="/natives"><span>Natives</span><small>Every GTA VI native, searchable</small></a><a href="/status"><span>Sync status</span><small>What already works between players</small></a><a href="https://github.com/VI-MP/VI-MP"><span>GitHub</span><small>Source code, issues and releases</small></a></div></div><a class="top" href="/#comunidad">Community</a></div></div></nav>
 <header class="pagehead"><h1>Maps and streamed files</h1><div class="stripe" style="width:120px;margin-top:18px"><i></i><i></i><i></i></div>
 <p class="lead">Put a map on your server: props placed from a GTA6 Mapper or IMZ Map Editor file, props made by scripts, and new models, textures and archetypes from a resource's <code>stream/</code> folder, as in FiveM. A server with no map and no <code>stream/</code> folder changes nothing. <b>New:</b> maps and streaming come with the next VI:MP beta; until then they need a build with them. The full reference is <a href="https://github.com/VI-MP/VI-MP/blob/develop/docs/MAPS.md">docs/MAPS.md</a>.</p>
 <div class="toc"><a href="#a-gta6-mapper-export-step-by-step">A GTA6 Mapper export, step by step</a><a href="#map-files">Map files</a><a href="#streamed-files">Streamed files</a></div></header>
@@ -279,4 +307,15 @@ files, players already in keep theirs until they join again.</p>
 OpenVI (https://github.com/TheoBIET/OpenVI) reads the game's RPF9 archives and helps find the names and files to
 work from; files exported or made with any tool can go in <code>stream/</code>.</p></main>
 <div class="btns back"><a class="btn b1" href="/download" >Download VI:MP</a><a class="btn b2" href="https://discord.gg/PAAVfqVw6M">Ask in the Discord</a></div>
-<footer><div class="stripe"><i></i><i></i><i></i></div><div class="soc caps"><a href="https://discord.gg/PAAVfqVw6M">Discord</a><a href="https://fluxer.gg/d1mOVKb1">Fluxer</a><a href="https://github.com/bcortezf/VI-MP">GitHub</a></div>VI:MP is an independent community project, not affiliated with Rockstar Games or Take-Two. Grand Theft Auto is a trademark of its owners. Barlow and Mr Dafoe fonts under SIL OFL 1.1.</footer></div></body></html>
+<footer><div class="stripe"><i></i><i></i><i></i></div><div class="soc caps"><a href="https://discord.gg/PAAVfqVw6M">Discord</a><a href="https://fluxer.gg/d1mOVKb1">Fluxer</a><a href="https://github.com/bcortezf/VI-MP">GitHub</a></div>VI:MP is an independent community project, not affiliated with Rockstar Games or Take-Two. Grand Theft Auto is a trademark of its owners. Barlow and Mr Dafoe fonts under SIL OFL 1.1.</footer></div><script>
+// The menu (see .mnav in the style): a group opens on hover, and on click or Enter for touch screens and keyboards;
+// a click elsewhere or Escape closes it. On a narrow screen the Menu button shows every group at once.
+(function(){var nav=document.querySelector(".mnav");if(!nav)return;var dds=nav.querySelectorAll(".dd"),burger=nav.querySelector(".burger");
+function shut(except){dds.forEach(function(d){if(d!==except){d.classList.remove("open");d.firstElementChild.setAttribute("aria-expanded","false")}})}
+dds.forEach(function(d){var b=d.firstElementChild;b.addEventListener("click",function(e){e.stopPropagation();var o=!d.classList.contains("open");shut(d);d.classList.toggle("open",o);b.setAttribute("aria-expanded",o)});
+  d.addEventListener("focusout",function(e){if(!d.contains(e.relatedTarget)){d.classList.remove("open");b.setAttribute("aria-expanded","false")}})});
+burger.addEventListener("click",function(e){e.stopPropagation();var o=!nav.classList.contains("open");nav.classList.toggle("open",o);burger.setAttribute("aria-expanded",o)});
+document.addEventListener("click",function(e){if(!nav.contains(e.target)){shut();nav.classList.remove("open");burger.setAttribute("aria-expanded","false")}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){shut();nav.classList.remove("open");burger.setAttribute("aria-expanded","false")}});
+nav.querySelectorAll(".menu a").forEach(function(a){a.addEventListener("click",function(){shut();nav.classList.remove("open")})});})();
+</script></body></html>

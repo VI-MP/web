@@ -367,7 +367,34 @@ footer .links a{color:var(--mist)}footer .links a:hover{color:var(--sand);text-d
 @media(max-width:900px){
   .layout{grid-template-columns:1fr;gap:20px}
   .toc-box{position:static;max-height:none;background:var(--night-1);border:1px solid var(--line);padding:14px}
-  .nav a:not(.keep){display:none}
+}
+
+/* The menu: three groups that open on hover, click or keyboard, and one plain link. On a narrow screen it folds into one
+   Menu button with every group open. Same markup and script on every page (index, host, maps, status, docs, natives). */
+.mnav{display:flex;align-items:center;font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.1em}
+.mnav .grp{display:flex;align-items:center;gap:26px}
+.mnav .dd{position:relative}
+.mnav .dd>button,.mnav .burger{background:none;border:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--mist);font-size:15px;cursor:pointer;padding:8px 0;display:inline-flex;align-items:center;gap:7px}
+.mnav .dd>button:after{content:"";width:5px;height:5px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.mnav .dd:hover>button,.mnav .dd.open>button,.mnav .dd.cur>button,.mnav a.top:hover{color:var(--sand)}
+.mnav .dd.open>button:after{transform:translateY(1px) rotate(225deg)}
+.mnav .dd.cur>button span{box-shadow:0 2px 0 var(--flamingo)}
+.mnav a.top{color:var(--mist);font-size:15px;margin:0}.mnav a.top:hover{text-decoration:none}
+.mnav .menu{display:none;position:absolute;top:100%;left:-18px;min-width:270px;background:var(--night-1);border-top:3px solid var(--flamingo);padding:8px 0;z-index:60;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.mnav .dd:hover .menu,.mnav .dd.open .menu{display:block}
+.mnav .menu a{display:block;margin:0;padding:9px 18px;color:var(--sand);font-size:15px;text-decoration:none}
+.mnav .menu a small{display:block;font-family:var(--body);font-weight:400;text-transform:none;letter-spacing:0;color:var(--mist);font-size:13px;line-height:1.35;margin-top:1px}
+.mnav .menu a:hover,.mnav .menu a:focus-visible{background:var(--night-2);text-decoration:none}
+.mnav .menu a[aria-current] span{color:var(--flamingo)}
+.mnav .burger{display:none}
+@media(max-width:900px){
+  .mnav .burger{display:inline-flex}
+  .mnav .grp{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:var(--night-1);border-top:3px solid var(--flamingo);padding:6px 0 10px;z-index:60;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+  .mnav.open .grp{display:flex}
+  .mnav .dd>button,.mnav .dd.cur>button{pointer-events:none;padding:12px 18px 2px;color:var(--mist-2);font-size:13px}.mnav .dd>button:after{display:none}
+  .mnav .dd.cur>button span{box-shadow:none}
+  .mnav .menu{display:block;position:static;box-shadow:none;border:0;padding:0;min-width:0;background:none}
+  .mnav a.top{padding:12px 18px}
 }
 </style>
 </head>
@@ -377,15 +404,7 @@ footer .links a{color:var(--mist)}footer .links a:hover{color:var(--sand);text-d
     <a class="vimp" href="/"><span class="vi sun">VI</span><span class="dp"><i></i><i></i></span><span>MP</span></a>
     <span class="btag">Docs</span>
   </div>
-  <nav class="nav">
-    <a href="/">Home</a>
-    <a href="/docs" class="active keep">Docs</a>
-    <a href="/natives" class="keep">Natives</a>
-    <a href="/host">Host</a>
-    <a href="/maps">Maps</a>
-    <a href="https://resources.vimp.app">Resources</a>
-    <a href="https://github.com/VI-MP/VI-MP">GitHub</a>
-  </nav>
+  <nav class="nav mnav"><button class="burger" type="button" aria-expanded="false" aria-controls="navgrp">Menu</button><div class="grp" id="navgrp"><div class="dd"><button type="button" aria-expanded="false"><span>Play</span></button><div class="menu"><a href="/#instalar"><span>Install</span><small>Download the launcher and get started</small></a><a href="/#servidores"><span>Servers</span><small>Join a public server</small></a><a href="https://resources.vimp.app"><span>Resources</span><small>Scripts and themes for your server</small></a></div></div><div class="dd"><button type="button" aria-expanded="false"><span>Host</span></button><div class="menu"><a href="/host"><span>Host a server</span><small>Ports, server.cfg and the public list</small></a><a href="/maps"><span>Maps</span><small>Custom maps and new models</small></a></div></div><div class="dd cur"><button type="button" aria-expanded="false"><span>Develop</span></button><div class="menu"><a href="/docs" aria-current="page"><span>Docs</span><small>The Lua API for resources</small></a><a href="/natives"><span>Natives</span><small>Every GTA VI native, searchable</small></a><a href="/status"><span>Sync status</span><small>What already works between players</small></a><a href="https://github.com/VI-MP/VI-MP"><span>GitHub</span><small>Source code, issues and releases</small></a></div></div><a class="top" href="/#comunidad">Community</a></div></nav>
 </header>
 
 <section class="hero-bar">
@@ -494,7 +513,18 @@ footer .links a{color:var(--mist)}footer .links a:hover{color:var(--sand);text-d
   syncFromHash();
 })();
 </script>
-</body>
+<script>
+// The menu (see .mnav in the style): a group opens on hover, and on click or Enter for touch screens and keyboards;
+// a click elsewhere or Escape closes it. On a narrow screen the Menu button shows every group at once.
+(function(){var nav=document.querySelector(".mnav");if(!nav)return;var dds=nav.querySelectorAll(".dd"),burger=nav.querySelector(".burger");
+function shut(except){dds.forEach(function(d){if(d!==except){d.classList.remove("open");d.firstElementChild.setAttribute("aria-expanded","false")}})}
+dds.forEach(function(d){var b=d.firstElementChild;b.addEventListener("click",function(e){e.stopPropagation();var o=!d.classList.contains("open");shut(d);d.classList.toggle("open",o);b.setAttribute("aria-expanded",o)});
+  d.addEventListener("focusout",function(e){if(!d.contains(e.relatedTarget)){d.classList.remove("open");b.setAttribute("aria-expanded","false")}})});
+burger.addEventListener("click",function(e){e.stopPropagation();var o=!nav.classList.contains("open");nav.classList.toggle("open",o);burger.setAttribute("aria-expanded",o)});
+document.addEventListener("click",function(e){if(!nav.contains(e.target)){shut();nav.classList.remove("open");burger.setAttribute("aria-expanded","false")}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){shut();nav.classList.remove("open");burger.setAttribute("aria-expanded","false")}});
+nav.querySelectorAll(".menu a").forEach(function(a){a.addEventListener("click",function(){shut();nav.classList.remove("open")})});})();
+</script></body>
 </html>
 """
 
