@@ -131,6 +131,7 @@ button,input,select{font:inherit;color:inherit}
 .act-btn.ok{border-color:var(--ok);color:var(--ok)}
 
 .raw-name{font-family:var(--mono);font-size:13px;color:var(--mist);margin-bottom:16px}
+.rt-link{display:inline-block;font-size:13px;margin:-8px 0 16px}
 .sig-box{background:var(--night-1);border:1px solid var(--line);border-left:4px solid var(--aqua);padding:14px 16px;margin:0 0 20px;position:relative;overflow-x:auto}
 .sig-box pre{font-family:var(--mono);font-size:13.5px;line-height:1.55;color:var(--sand);white-space:pre-wrap;word-break:break-word}
 .sig-box .kw{color:var(--flamingo)}.sig-box .fn{color:var(--aqua)}.sig-box .ty{color:var(--sun)}.sig-box .cm{color:var(--mist-2)}.sig-box .st{color:var(--ok)}
@@ -558,7 +559,8 @@ td.t-desc{color:var(--mist)}
           • <strong>128-bit entity handles</strong> are translated automatically to integers (<code>0</code> = invalid) by <code>vimp.asi</code>.<br>
           • <strong>64-bit model &amp; weapon keys:</strong> pass <code>'0x...'</code> strings (e.g. <code>'0x32EDCFD0174003E8'</code>) instead of 32-bit GTA V hashes.<br>
           • <strong>Native vectors:</strong> VI:MP runs CfxLua (LuaGLM 5.4), so <code>vector3(x, y, z)</code> works everywhere.<br>
-          • <strong>Direct invocation:</strong> press <kbd>/</kbd> to search any name or paste a <code>0x…</code> hash directly.
+          • <strong>Direct invocation:</strong> press <kbd>/</kbd> to search any name or paste a <code>0x…</code> hash directly.<br>
+          • <strong>Unnamed or unclear?</strong> Each game native links to its page on <a href="https://rage.tools/#/gta6/natives" target="_blank" rel="noopener">rage.tools</a>, the community reference that names most of them, with notes tested in the game.
         </div>
         <div class="callout">
           Looking for <strong>server/client guides, console commands, <code>server.cfg</code> convars, ACE permissions, or <code>vimp.ini</code></strong>? Open the <a href="/docs">Server &amp; Client Docs →</a>
@@ -638,6 +640,7 @@ td.t-desc{color:var(--mist)}
       <h1 class="d-title">${esc(r.name)}</h1>
       <div class="badges">${badges.join("")}</div>
       ${r.rawName ? `<div class="raw-name">GTA VI NativeDB: <code>${esc(r.rawName)}</code></div>` : ""}
+      ${r.kind === "game" && /^0x[0-9a-f]{16}$/i.test(r.id || "") ? `<a class="rt-link" href="https://rage.tools/#/gta6/natives/0x${esc(r.id.slice(2).toUpperCase())}" target="_blank" rel="noopener">Its name, notes and research on rage.tools →</a>` : ""}
       <div class="sig-box">
         <button class="act-btn copy-top" data-copy="${esc(sig)}" type="button">Copy signature</button>
         <pre>${esc(sig)}</pre>
