@@ -1,0 +1,30 @@
+# Keeps vimp.app/status in step with the main repo: every five minutes it builds the page from docs/SYNC-STATUS.md
+# in develop and the pull requests that name its rows (tools/build-status.py), and when that differs from what
+# vimp.app serves (tools/status-changed.py) it runs Deploy. So a pull request opened, merged or closed there, or a
+# row moved in develop, is on the page within minutes, and a quiet day deploys nothing.
+# GitHub may run a scheduled workflow some minutes late; Actions > Status > Run workflow checks at once.
+name: Status
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/5 * * * *"
+concurrency: status
+permissions:
+  contents: read
+  actions: write
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install markdown==3.7 && python3 tools/build-status.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - id: cmp
+        run: python3 tools/status-changed.py
+      # A workflow_dispatch made with this run's token does start Deploy (GitHub's exception for that event).
+      - if: steps.cmp.outputs.changed == 'true'
+        run: gh workflow run deploy.yml --ref main -R "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
