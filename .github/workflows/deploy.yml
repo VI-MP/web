@@ -1,5 +1,6 @@
 # Publishes this Worker to Cloudflare on every push to main, every four hours (so vimp.app/host follows the main repo's
-# docs/HOSTING.md and /status its docs/SYNC-STATUS.md) and on demand: Actions > Deploy > Run workflow.
+# docs/HOSTING.md and /status its docs/SYNC-STATUS.md) and on demand: Actions > Deploy > Run workflow. Status
+# (status.yml) also runs it within minutes of a change to vimp.app/status.
 # Needs the organization secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID; without them the deploy step is skipped.
 name: Deploy
 on:
@@ -21,8 +22,10 @@ jobs:
       # vimp.app/host from the main repo's docs/HOSTING.md (tools/build-host.py; GUIDE_REPO and GUIDE_REF say where).
       - run: pip install markdown==3.7 && python3 tools/build-host.py
       # vimp.app/status from the main repo's docs/SYNC-STATUS.md (tools/build-status.py; the same GUIDE_REPO and
-      # GUIDE_REF). Until that file is in develop, the page keeps what it was last built with.
+      # GUIDE_REF). Until that file is in develop, the page keeps what it was last built with. A list it cannot read
+      # leaves the page as committed and the rest of the site still goes out; status.yml fails red for it instead.
       - run: python3 tools/build-status.py
+        continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
       # vimp.app/docs from the main repo's docs/SERVER-API.md, CLIENT-API.md and NATIVES.md; /natives from

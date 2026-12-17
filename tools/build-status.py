@@ -3,7 +3,8 @@
 
 The page's own parts (head, nav, title, footer) stay as they are in public/status.html; the summary
 (<div class="sum">) and the areas (<main class="doc status">) are rewritten. The deploy runs this, so the page
-follows the list in the main repo's develop: a pull request there that moves a situation moves the page.
+follows the list in the main repo's develop: a pull request there that moves a situation moves the page. Status
+(.github/workflows/status.yml) builds it every five minutes and deploys when it differs from what vimp.app serves.
 
     pip install markdown
     python3 tools/build-status.py                         # SYNC-STATUS.md from GitHub (GUIDE_REPO, GUIDE_REF)
@@ -216,7 +217,7 @@ def build(md, page, day, prs=None):
                         f'<td class="pc">{pct}{bar(pct)}</td></tr>')
         body.append("</tbody></table>")
     src = f"https://github.com/{REPO}/blob/{REF}/{PATH}"
-    body.append(f'<p class="src">From <a href="{src}">{PATH}</a> in the VI:MP repository, rebuilt every few hours.</p>')
+    body.append(f'<p class="src">From <a href="{src}">{PATH}</a> in the VI:MP repository, updated within minutes of a change.</p>')
     page, n1 = re.subn(r'(<div class="sum">).*?(</div><!--/sum-->)', lambda m: m.group(1) + summary + m.group(2), page, count=1, flags=re.S)
     page, n2 = re.subn(r'(<main class="doc status">).*?(</main>)', lambda m: m.group(1) + "".join(body) + m.group(2), page, count=1, flags=re.S)
     if n1 != 1 or n2 != 1:
