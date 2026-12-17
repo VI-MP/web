@@ -1,6 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Join a server — VI:MP</title><meta name="description" content="Join a VI:MP server: open it in the VI:MP launcher, or download VI:MP."><meta name="theme-color" content="#0b0914"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" href="/icon.png"><meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;0,900;1,800;1,900&family=Mr+Dafoe&display=swap">
+<link rel="stylesheet" href="/site.css"><script src="/site.js" defer></script>
 <style>
 :root{--night-0:#0b0914;--night-1:#131022;--night-2:#1c1730;--night-3:#2a2344;--line:#3a3158;--flamingo:#ff4f8b;--sunset:#ff9a4d;--aqua:#27d3c3;--sun:#ffd166;--sand:#fff3e4;--mist:#a99fc2;--mist-2:#6f668c;--display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Barlow","Segoe UI",sans-serif;--script:"Mr Dafoe",cursive}
 *{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
@@ -14,12 +15,12 @@ a{color:var(--aqua);text-decoration:none}a:hover{text-decoration:underline}
 .stripe{display:flex;height:4px}.stripe i{display:block;height:100%;transform:skewX(-24deg)}
 .stripe i:nth-child(1){background:var(--flamingo);flex:5}.stripe i:nth-child(2){background:var(--sunset);flex:2;margin-left:3px}.stripe i:nth-child(3){background:var(--aqua);flex:1;margin-left:3px}
 .caps{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.12em}
-nav{display:flex;justify-content:space-between;align-items:center;padding:26px 0}nav .vimp{font-size:34px}
+
 .btn{font-family:var(--display);font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:17px;padding:14px 38px 14px 26px;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}
 .btn:hover{text-decoration:none;filter:brightness(1.1)}
 .b1{background:var(--flamingo);color:var(--night-0)}.b2{background:var(--night-3);color:var(--sand)}
-footer{padding:0 0 50px;color:var(--mist-2);font-size:14px}footer .stripe{margin-bottom:26px;height:8px}
-.soc{display:flex;flex-wrap:wrap;gap:8px 26px;margin-bottom:14px;font-size:15px}footer .soc a{color:var(--mist)}footer .soc a:hover{color:var(--sand);text-decoration:none}
+
+
 main{min-height:calc(100vh - 230px);display:flex;flex-direction:column;justify-content:center;padding:40px 0 70px}
 .kick{color:var(--flamingo);font-size:15px}
 h1{font-family:var(--display);font-weight:900;font-style:italic;text-transform:uppercase;font-size:clamp(40px,7vw,76px);line-height:.95;margin:10px 0 18px;overflow-wrap:anywhere}
@@ -28,10 +29,35 @@ h1{font-family:var(--display);font-weight:900;font-style:italic;text-transform:u
 .btns{margin-top:34px;display:flex;gap:16px;flex-wrap:wrap}
 .note{margin-top:26px;color:var(--mist-2);font-size:15px;max-width:620px}
 .bad h1{color:var(--mist)}
-#lang{background:var(--night-2);color:var(--sand);border:1px solid var(--line);font:14px var(--body);padding:4px 6px}
+
 </style></head>
-<body><div class="wrap">
-<nav><a href="/" style="text-decoration:none"><div class="vimp"><span class="vi sun">VI</span><span class="dp"><i></i><i></i></span><span>MP</span></div></a><select id="lang" aria-label="Language"></select></nav>
+<body>
+<!-- site-head: tools/site-chrome.py writes this; edit it there. -->
+<header class="site-head"><div class="in">
+<a class="logo" href="/" aria-label="VI:MP"><span class="sun">VI</span><span class="dp"><i></i><i></i></span><span>MP</span></a>
+<nav aria-label="Menu" data-i18n-aria-label="nav.menu">
+<button class="burger" type="button" aria-expanded="false" aria-controls="site-menu"><span data-i18n="nav.menu">Menu</span></button>
+<div class="grp" id="site-menu">
+<div class="dd"><button type="button" aria-expanded="false"><span data-i18n="nav.play">Play</span></button><div class="menu">
+<a href="/#instalar"><span data-i18n="nav.install">Install</span><small data-i18n="nav.install.d">Download the launcher and get started</small></a>
+<a href="/#servidores"><span data-i18n="nav.servers">Servers</span><small data-i18n="nav.servers.d">Join a public server</small></a>
+<a href="https://resources.vimp.app"><span data-i18n="nav.resources">Resources</span><small data-i18n="nav.resources.d">Scripts and themes for your server</small></a>
+</div></div>
+<div class="dd"><button type="button" aria-expanded="false"><span data-i18n="nav.host">Host</span></button><div class="menu">
+<a href="/host"><span data-i18n="nav.hostguide">Host a server</span><small data-i18n="nav.hostguide.d">Ports, server.cfg and the public list</small></a>
+<a href="/maps"><span data-i18n="nav.maps">Maps</span><small data-i18n="nav.maps.d">Custom maps and new models</small></a>
+</div></div>
+<div class="dd"><button type="button" aria-expanded="false"><span data-i18n="nav.develop">Develop</span></button><div class="menu">
+<a href="/docs"><span data-i18n="nav.docs">Docs</span><small data-i18n="nav.docs.d">The Lua API for resources</small></a>
+<a href="/natives"><span data-i18n="nav.natives">Natives</span><small data-i18n="nav.natives.d">Every GTA VI native, searchable</small></a>
+<a href="/status"><span data-i18n="nav.status">Sync status</span><small data-i18n="nav.status.d">What already works between players</small></a>
+<a href="https://github.com/VI-MP/VI-MP"><span>GitHub</span><small data-i18n="nav.github.d">Source code, issues and releases</small></a>
+</div></div>
+<a class="top" href="/#comunidad" data-i18n="nav.community">Community</a></div>
+<select class="lang" id="lang" aria-label="Language" data-i18n-aria-label="nav.language" hidden></select>
+</nav></div></header>
+<!-- /site-head -->
+<div class="wrap">
 <main id="main">
 <div class="kick caps" id="kick"></div>
 <h1 id="title"></h1>
@@ -40,7 +66,7 @@ h1{font-family:var(--display);font-weight:900;font-style:italic;text-transform:u
 <div class="btns" id="btns"></div>
 <p class="note" id="note"></p>
 </main>
-<footer><div class="stripe"><i></i><i></i><i></i></div><div class="soc caps"><a href="https://discord.gg/PAAVfqVw6M">Discord</a><a href="https://fluxer.gg/d1mOVKb1">Fluxer</a><a href="https://github.com/VI-MP/VI-MP">GitHub</a></div><span id="fan"></span></footer></div>
+</div>
 <script>
 // vimp.app/join/<host>:<port>: where the Join button of a player's Discord presence leads (VI-MP/VI-MP,
 // cli/src/discord.rs). It opens vimp://connect/<host>:<port> (the launcher, cli/src/link.rs) once, offers it again
@@ -75,9 +101,6 @@ var link=addr&&("vimp://connect/"+addr);
 
 function draw(){
  document.documentElement.lang=lang;
- var sel=document.getElementById("lang");
- sel.innerHTML=Object.keys(T).map(function(k){return'<option value="'+k+'"'+(k===lang?" selected":"")+">"+esc(T[k].name)+"</option>"}).join("");
- document.getElementById("fan").textContent=t("fan");
  var main=document.getElementById("main");
  if(!addr){
   main.className="bad";document.title=t("badT")+" — VI:MP";
@@ -98,7 +121,6 @@ function draw(){
  document.getElementById("btns").innerHTML='<a class="btn b1" id="open" href="'+esc(link)+'">'+esc(t("open"))+'</a><a class="btn b2" href="/download">'+esc(t("dl"))+"</a>";
  document.getElementById("note").textContent=t("note");
 }
-document.getElementById("lang").addEventListener("change",function(e){lang=e.target.value;try{localStorage.setItem("vimp.lang",lang)}catch(x){}draw()});
 draw();
 if(addr){
  // Once, on arrival: the browser asks whether to open VI:MP.
@@ -113,4 +135,12 @@ if(addr){
 }
 })();
 </script>
+<!-- site-foot: tools/site-chrome.py writes this; edit it there. -->
+<footer class="site-foot"><div class="in"><div class="stripe"><i></i><i></i><i></i></div><div class="cols">
+<div><b data-i18n="nav.play">Play</b><a href="/#instalar" data-i18n="nav.install">Install</a><a href="/#servidores" data-i18n="nav.servers">Servers</a><a href="https://resources.vimp.app" data-i18n="nav.resources">Resources</a></div>
+<div><b data-i18n="nav.host">Host</b><a href="/host" data-i18n="nav.hostguide">Host a server</a><a href="/maps" data-i18n="nav.maps">Maps</a></div>
+<div><b data-i18n="nav.develop">Develop</b><a href="/docs" data-i18n="nav.docs">Docs</a><a href="/natives" data-i18n="nav.natives">Natives</a><a href="/status" data-i18n="nav.status">Sync status</a><a href="https://github.com/VI-MP/VI-MP">GitHub</a></div>
+<div><b data-i18n="nav.community">Community</b><a href="https://discord.gg/PAAVfqVw6M">Discord</a><a href="https://fluxer.gg/d1mOVKb1">Fluxer</a></div>
+</div><p class="legal" data-i18n="footer">VI:MP is an independent community project, not affiliated with Rockstar Games or Take-Two. Grand Theft Auto is a trademark of its owners. Barlow and Mr Dafoe fonts under SIL OFL 1.1.</p></div></footer>
+<!-- /site-foot -->
 </body></html>

@@ -38,6 +38,8 @@ jobs:
       # vimp.app/docs from the main repo's docs/SERVER-API.md, CLIENT-API.md and NATIVES.md; /natives from
       # VI-MP/natives' catalog/natives-*.json (NATIVES_REPO, NATIVES_REF), or the main repo's docs/ copy when it cannot.
       - run: python3 tools/build-docs.py
+      # The header and footer every page shares (tools/site-chrome.py): a page whose copy is stale gets the current one.
+      - run: python3 tools/site-chrome.py
       # The translations first: a broken one stops the deploy (public/locales, TRANSLATING.md).
       - run: node tools/i18n-check.mjs
       # The launcher's news (public/news.json): a broken file, or an item the launcher would drop, stops the deploy.
