@@ -102,8 +102,8 @@
   "join": "Join",
   "join.title": "Open VI:MP on this server",
   "join.hint": "VI:MP didn't open? <a href=\"/download\" data-dl=\"stable\">Install VI:MP</a> first (or open it once, if you use the zip), then press Join again.",
-  "host.partner.label": "Official hosting partner",
+  "host.partner.label": "Official Hosting Partner",
   "host.partner.home": "Managed hosting with SentroHost",
-  "host.partner.desc": "Experimental VI:MP hosting for private development and testing, with a control panel and SFTP.",
-  "host.partner.cta": "View SentroHost plans"
+  "host.partner.desc": "Host your private VI:MP server with SentroHost",
+  "host.partner.cta": "VISIT SENTROHOST"
 }

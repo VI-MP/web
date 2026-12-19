@@ -104,6 +104,6 @@
   "join.hint": "¿No se abrió VI:MP? Primero <a href=\"/download\" data-dl=\"stable\">instala VI:MP</a> (o ábrelo una vez, si usas el zip) y vuelve a pulsar Entrar.",
   "host.partner.label": "Partner oficial de hosting",
   "host.partner.home": "Hosting gestionado con SentroHost",
-  "host.partner.desc": "Hosting experimental de VI:MP para desarrollo y pruebas privadas, con panel de control y acceso SFTP.",
-  "host.partner.cta": "Ver planes de SentroHost"
+  "host.partner.desc": "Aloja tu servidor privado de VI:MP con SentroHost",
+  "host.partner.cta": "Visitar SentroHost"
 }

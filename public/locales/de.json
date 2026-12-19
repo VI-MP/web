@@ -104,6 +104,6 @@
   "join.hint": "VI:MP hat sich nicht geöffnet? <a href=\"/download\" data-dl=\"stable\">Installiere VI:MP</a> zuerst (oder öffne es einmal, wenn du das Zip nutzt) und klicke dann erneut auf Beitreten.",
   "host.partner.label": "Offizieller Hosting-Partner",
   "host.partner.home": "Verwaltetes Hosting mit SentroHost",
-  "host.partner.desc": "Experimentelles VI:MP-Hosting für Entwicklung und private Tests mit Bedienoberfläche und SFTP-Zugang.",
-  "host.partner.cta": "SentroHost-Tarife ansehen"
+  "host.partner.desc": "Hoste deinen privaten VI:MP-Server mit SentroHost",
+  "host.partner.cta": "SentroHost besuchen"
 }
