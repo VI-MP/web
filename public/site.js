@@ -5,6 +5,7 @@
 //   (data-i18n) come from public/locales/<code>.json, on every page. The language is ?lang=, else the one picked
 //   before (localStorage "vimp.lang", shared with the home page), else the browser's. A page that translates
 //   itself and the selector (resources.vimp.app) says so with <html data-own-lang>.
+//   Per-page regions can opt in with data-site-i18n; the rest of the guide stays English.
 (function () {
   var nav = document.querySelector(".site-head nav");
   if (nav) {
@@ -56,8 +57,12 @@
     }
     if (code === "en") return;
     get(code).then(function (tr) {
-      document.querySelectorAll(".site-head [data-i18n], .site-foot [data-i18n]").forEach(function (el) {
-        var k = el.getAttribute("data-i18n"); if (tr[k]) el.textContent = tr[k];
+      document.querySelectorAll(".site-head [data-i18n], .site-foot [data-i18n], [data-site-i18n] [data-i18n]").forEach(function (el) {
+        var k = el.getAttribute("data-i18n");
+        if (tr[k]) {
+          el.textContent = tr[k];
+          if (el.closest("[data-site-i18n]")) el.lang = code;
+        }
       });
       document.querySelectorAll(".site-head [data-i18n-aria-label]").forEach(function (el) {
         var k = el.getAttribute("data-i18n-aria-label"); if (tr[k]) el.setAttribute("aria-label", tr[k]);

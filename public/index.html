@@ -85,6 +85,8 @@ td{padding:13px 16px;border-top:1px solid var(--line);font-family:var(--display)
 
 
 
+.hosting-partner-link{align-self:center;display:inline-flex;align-items:center;min-height:44px;color:var(--sand);font-weight:600;text-decoration:underline;text-underline-offset:.24em}
+.hosting-partner-link:focus-visible{outline:2px solid var(--aqua);outline-offset:5px}
 </style></head><body>
 <!-- site-head: tools/site-chrome.py writes this; edit it there. -->
 <header class="site-head"><div class="in">
@@ -130,7 +132,8 @@ td{padding:13px 16px;border-top:1px solid var(--line);font-family:var(--display)
 <ol><li><div data-i18n-html="host.1"><b>Start it.</b> In VI:MP, open <b>Host server</b>, pick <b>Network and internet</b> and press <b>Save &amp; start</b>.</div></li>
 <li><div data-i18n-html="host.2"><b>Open the port.</b> Allow <b>UDP and TCP 7788</b> in the firewall and forward both on your router. Friends join with your IP in <b>Direct connect</b>.</div></li>
 <li><div data-i18n-html="host.3"><b>Go public.</b> Add <code>set sv_master 1</code> to <code>server.cfg</code> and it shows up in everyone's Public tab and in the list above.</div></li></ol>
-<div class="btns"><a class="btn b1" href="/host" data-i18n="host.guide">Read the hosting guide</a></div>
+<div class="btns"><a class="btn b1" href="/host" data-i18n="host.guide">Read the hosting guide</a>
+<a class="hosting-partner-link" href="/host#managed-hosting" data-i18n="host.partner.home">Managed hosting with SentroHost</a></div>
 <p class="dlnote" data-i18n-html="host.note">Always-on servers, passwords, admins, resources, updates and troubleshooting: all in the guide.</p></section>
 <section id="comunidad"><div class="head"><h2 data-i18n="nav.community">Community</h2><div class="stripe"><i></i><i></i><i></i></div></div><p class="sub" data-i18n="com.sub">Find people to play with, get help and follow development.</p>
 <div class="grid">
