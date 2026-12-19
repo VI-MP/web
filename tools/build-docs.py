@@ -26,6 +26,8 @@ RAW = f"https://raw.githubusercontent.com/{REPO}/{REF}/docs/"
 NATIVES_REPO = os.environ.get("NATIVES_REPO", "VI-MP/natives")
 NATIVES_REF = os.environ.get("NATIVES_REF", "main")
 NATIVES_RAW = f"https://raw.githubusercontent.com/{NATIVES_REPO}/{NATIVES_REF}/catalog/"
+# Community notes ({"0x<id>": "markdown"}), built by VI-MP/natives' tools/notes.py from its notes/ folder.
+NOTES_URL = f"https://raw.githubusercontent.com/{NATIVES_REPO}/{NATIVES_REF}/notes/index.json"
 # Far below today's counts (2054 named, 4775 unnamed): only an empty or cut-off catalog falls under them.
 MIN_NATIVES = 1000
 
@@ -571,6 +573,20 @@ def main():
                 print(f"note: {jf} from {where} is not a whole catalog; not used", file=sys.stderr)
         else:
             print(f"note: public/data/{jf}: no source had it; keeping the checked-in file", file=sys.stderr)
+
+    # public/data/natives-notes.json: the notes shown under each native. Only a JSON object of strings replaces the
+    # checked-in file; anything else (repo unreachable, a broken file) keeps it.
+    if local_dir is None:
+        raw = fetch(NOTES_URL)
+        try:
+            notes = json.loads(raw) if raw else None
+        except json.JSONDecodeError:
+            notes = None
+        if isinstance(notes, dict) and all(isinstance(k, str) and isinstance(v, str) for k, v in notes.items()):
+            (data_dir / "natives-notes.json").write_text(raw, encoding="utf-8", newline="\n")
+            print(f"public/data/natives-notes.json: updated from {NATIVES_REPO}@{NATIVES_REF} ({len(notes)} notes)")
+        else:
+            print("note: public/data/natives-notes.json: no valid notes index; keeping the checked-in file", file=sys.stderr)
 
 
 if __name__ == "__main__":
