@@ -124,3 +124,35 @@ resources.vimp.app (VI-MP/resources) has the same header and footer, with links 
 `python3 tools/site-chrome.py --print resources --base https://vimp.app` prints them.
 
 An address with no page answers `public/404.html` with a 404 status (`not_found_handling` in `wrangler.toml`).
+
+## Metrics (vimp.app/admin)
+
+A private page with VI:MP's own numbers: downloads (total, last 24 h and 7 days, by release, and through
+vimp.app/download), launchers open each day and their versions, players online now and the peaks, servers, Join
+links, and the site's traffic. It is `src/metrics.js` and `src/admin.html`; `/admin/stats.json` is its data.
+
+Where the numbers come from:
+
+- **Downloads:** GitHub's counters of every file of every release (checksums left out). The hourly cron in
+  `wrangler.toml` keeps the total, so the page can say how many came in the last 24 h and 7 days.
+- **vimp.app/download and /join/<server>:** counted by day by this Worker.
+- **Players, servers, launchers:** written by the masterlist (VI-MP/masterlist, its README says how). Players and
+  servers online now come live from masterlist.vimp.app.
+- **Site traffic:** Cloudflare's own analytics of the zone, read with a token.
+
+All of it lives in the D1 database `vimp-metrics`, bound as `METRICS` and shared with the masterlist. Without the
+binding nothing is counted and the page shows only the live numbers.
+
+**Who can see it:** only people Cloudflare Access lets in. The Worker checks the Access token itself, so without
+Access set up `/admin` is a 404 for everyone. To set it up, once:
+
+1. The database: `npx wrangler d1 create vimp-metrics`, its id in the commented `[[d1_databases]]` block of
+   `wrangler.toml` (here and in the masterlist).
+2. Cloudflare dashboard > Zero Trust > Access > Applications > Add > Self-hosted: domain `vimp.app`, path `admin`
+   (it covers `/admin/*` too), a policy that allows only your e-mail. Copy the application's AUD tag.
+3. `npx wrangler secret put ACCESS_TEAM` (the team name, as in `<team>.cloudflareaccess.com`) and
+   `npx wrangler secret put ACCESS_AUD` (the AUD tag).
+4. Optional, for the site's traffic: an API token with Zone > Analytics > Read for vimp.app, as the secrets
+   `CF_ANALYTICS_TOKEN` and `CF_ZONE_ID` (the zone's id).
+
+These are secrets, set in Cloudflare and never in this repo (a `[vars]` entry would be overwritten by each deploy).

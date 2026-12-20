@@ -11,8 +11,20 @@ directory = "./public"
 binding = "ASSETS"
 # An address with no page gets public/404.html (with the site's menu) and a 404 status.
 not_found_handling = "404-page"
-run_worker_first = ["/release.json", "/download", "/download/*", "/join/*"]
+run_worker_first = ["/release.json", "/download", "/download/*", "/join/*", "/admin", "/admin/*"]
 
 [vars]
 # Where the Windows downloads come from.
 RELEASES_REPO = "VI-MP/VI-MP"
+
+# VI:MP's own metrics and the private page vimp.app/admin (src/metrics.js). The same D1 database is bound in
+# VI-MP/masterlist. Until the binding is here, nothing is counted and /admin shows only what needs no database.
+# Created once with `npx wrangler d1 create vimp-metrics`; its id is not a secret (only this account's Workers can use it).
+# [[d1_databases]]
+# binding = "METRICS"
+# database_name = "vimp-metrics"
+# database_id = "<id from wrangler d1 create>"
+
+# The hourly total of GitHub downloads, for the metrics above.
+[triggers]
+crons = ["7 * * * *"]
