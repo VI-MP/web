@@ -7,8 +7,10 @@
 // RELEASES_REPO (wrangler.toml) says which repo's releases these are. Answers are cached for 5 minutes; when GitHub
 // does not answer, the last good one stands in (see releases()). GITHUB_TOKEN (optional, a secret set in Cloudflare,
 // never in this repo) gives the requests their own rate limit.
+//   GET /admin, /admin/stats.json  VI:MP's own metrics, only behind Cloudflare Access (src/metrics.js)
 
 import { fromGitHub, usable } from "./releases.js";
+import { admin, count, scheduled } from "./metrics.js";
 
 const TTL = 300;
 // When GitHub does not answer (the API's limit for unauthenticated requests is per IP, and Cloudflare's IPs are
@@ -45,10 +47,20 @@ async function releases(env, ctx) {
 }
 
 export default {
+  // The cron (wrangler.toml): the hourly total of GitHub downloads for /admin. Nothing without METRICS.
+  async scheduled(event, env, ctx) {
+    await scheduled(env, event.scheduledTime || Date.now());
+  },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     // Any address: the page checks it, as the launcher checks a vimp:// link.
-    if (url.pathname.startsWith("/join/")) return env.ASSETS.fetch(new Request(new URL("/join", url), req));
+    if (url.pathname.startsWith("/join/")) {
+      if (req.method === "GET") ctx.waitUntil(count(env, "join").catch((e) => console.log("metrics: " + e)));
+      return env.ASSETS.fetch(new Request(new URL("/join", url), req));
+    }
+    if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) {
+      return admin(req, env, () => env.ASSETS.fetch(new Request(new URL("/admin-not-found", url), req)));
+    }
     try {
       if (url.pathname === "/release.json") {
         return new Response(JSON.stringify(await releases(env, ctx)), {
@@ -58,6 +70,7 @@ export default {
       if (url.pathname === "/download" || url.pathname === "/download/beta") {
         const d = await releases(env, ctx);
         const r = url.pathname === "/download/beta" ? d.beta || d.stable : d.stable;
+        if (r && req.method === "GET") ctx.waitUntil(count(env, url.pathname === "/download/beta" ? "download_beta" : "download").catch((e) => console.log("metrics: " + e)));
         if (r) return Response.redirect(r.url, 302);
       }
     } catch (e) {
