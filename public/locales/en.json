@@ -101,5 +101,9 @@
   "res.error": "Could not load the resources. <a href=\"https://resources.vimp.app\">Open resources.vimp.app</a>.",
   "join": "Join",
   "join.title": "Open VI:MP on this server",
-  "join.hint": "VI:MP didn't open? <a href=\"/download\" data-dl=\"stable\">Install VI:MP</a> first (or open it once, if you use the zip), then press Join again."
+  "join.hint": "VI:MP didn't open? <a href=\"/download\" data-dl=\"stable\">Install VI:MP</a> first (or open it once, if you use the zip), then press Join again.",
+  "host.partner.label": "Official Hosting Partner",
+  "host.partner.home": "Managed hosting with SentroHost",
+  "host.partner.desc": "Host your private VI:MP server with SentroHost",
+  "host.partner.cta": "VISIT SENTROHOST"
 }

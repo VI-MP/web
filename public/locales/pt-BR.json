@@ -101,5 +101,9 @@
   "res.error": "Não foi possível carregar os recursos. <a href=\"https://resources.vimp.app\">Abra resources.vimp.app</a>.",
   "join": "Entrar",
   "join.title": "Abrir o VI:MP neste servidor",
-  "join.hint": "O VI:MP não abriu? <a href=\"/download\" data-dl=\"stable\">Instale o VI:MP</a> primeiro (ou abra uma vez, se usa o zip) e clique em Entrar de novo."
+  "join.hint": "O VI:MP não abriu? <a href=\"/download\" data-dl=\"stable\">Instale o VI:MP</a> primeiro (ou abra uma vez, se usa o zip) e clique em Entrar de novo.",
+  "host.partner.label": "Parceiro oficial de hospedagem",
+  "host.partner.home": "Hospedagem gerenciada com a SentroHost",
+  "host.partner.desc": "Hospede seu servidor privado de VI:MP com a SentroHost",
+  "host.partner.cta": "Visitar a SentroHost"
 }

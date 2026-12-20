@@ -89,6 +89,17 @@ td{padding:13px 16px;border-top:1px solid var(--line);font-family:var(--display)
 
 
 
+/* Partner name in text, with a blue accent and no third-party assets. */
+.hosting-partner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px 24px;margin-top:26px;padding:16px 20px;max-width:860px;border:1px solid var(--line);border-left:4px solid #2e7bff;background:var(--night-2)}
+.hosting-partner>div{flex:1 1 330px;min-width:0}
+.hosting-partner-label{font:700 14px/1.25 var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--mist)}
+.hosting-partner h2{font:800 27px/1.15 var(--display);text-transform:none;margin:3px 0 5px}
+.hosting-partner p{color:var(--mist);font-size:16px;margin:0}
+.hosting-partner-cta{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:8px 13px;border:1px solid var(--line);color:var(--sand);background:var(--night-0);font:700 16px/1.2 var(--display)}
+.hosting-partner-cta{text-transform:uppercase;letter-spacing:.06em}
+.hosting-partner-cta:hover{border-color:var(--sand);text-decoration:none}
+.hosting-partner-cta svg{flex-shrink:0}
+.hosting-partner-cta:focus-visible{outline:2px solid var(--aqua);outline-offset:4px}
 </style></head><body>
 <!-- site-head: tools/site-chrome.py writes this; edit it there. -->
 <header class="site-head"><div class="in">
@@ -118,6 +129,16 @@ td{padding:13px 16px;border-top:1px solid var(--line);font-family:var(--display)
 <div class="wrap">
 <header class="pagehead"><h1>Host your own server</h1><div class="stripe" style="width:120px;margin-top:18px"><i></i><i></i><i></i></div>
 <p class="lead">From the first start to everyone's Public tab. The server needs no game: a spare PC or a VPS will do. Every setting is in <a href="https://github.com/VI-MP/VI-MP/blob/develop/packaging/server.cfg.example">server.cfg.example</a>; this page is the path through them.</p>
+<aside class="hosting-partner" id="managed-hosting" data-site-i18n aria-labelledby="hosting-partner-title">
+  <div>
+    <span class="hosting-partner-label" data-i18n="host.partner.label">Official Hosting Partner</span>
+    <h2 id="hosting-partner-title">SentroHost</h2>
+    <p data-i18n="host.partner.desc">Host your private VI:MP server with SentroHost</p>
+  </div>
+  <a class="hosting-partner-cta" href="https://sentrohost.com/offres/gtavi" rel="noreferrer">
+    <span data-i18n="host.partner.cta">VISIT SENTROHOST</span><svg aria-hidden="true" focusable="false" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2.5h4.5V7M13.5 2.5 7 9m0-5.5H3.5v9h9V9"/></svg>
+  </a>
+</aside>
 <div class="toc"><a href="#what-you-need">What you need</a><a href="#1-start-a-server">1. Start a server</a><a href="#2-let-players-in-ports-firewall-router">2. Let players in: ports, firewall, router</a><a href="#3-servercfg">3. server.cfg</a><a href="#4-password-admins-kick-and-ban">4. Password, admins, kick and ban</a><a href="#5-show-it-in-the-public-tab">5. Show it in the Public tab</a><a href="#6-resources-and-resourceskey">6. Resources and resources.key</a><a href="#7-versions-and-updates">7. Versions and updates</a><a href="#pterodactyl-and-linux">Pterodactyl and Linux</a><a href="#backups">Backups</a><a href="#when-something-goes-wrong">When something goes wrong</a></div></header>
 <main class="doc"><h2 id="what-you-need">What you need</h2>
 <ul>
