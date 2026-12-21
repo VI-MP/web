@@ -106,6 +106,7 @@ button,input,select{font:inherit;color:inherit}
 .dot.verified{background:rgba(62,224,161,.16);color:var(--ok);border:1px solid rgba(62,224,161,.4)}
 .dot.corroborated{background:rgba(39,211,195,.14);color:var(--aqua);border:1px solid rgba(39,211,195,.35)}
 .dot.inferred{background:rgba(255,209,102,.14);color:var(--sun);border:1px solid rgba(255,209,102,.35)}
+.dot.community{background:rgba(255,154,77,.16);color:var(--sunset);border:1px solid rgba(255,154,77,.45)}
 .dot.guide{background:rgba(169,159,194,.14);color:var(--mist);border:1px solid var(--line)}
 .dot.conflict{background:rgba(255,90,60,.16);color:var(--danger);border:1px solid rgba(255,90,60,.45)}
 .dot.unnamed{background:var(--night-2);color:var(--mist-2);border:1px solid var(--line)}
@@ -272,6 +273,7 @@ td.t-desc{color:var(--mist)}
           <option value="verified">VI:MP &amp; Verified</option>
           <option value="corroborated">Corroborated</option>
           <option value="inferred">Inferred</option>
+          <option value="community">Community</option>
           <option value="guide">Guide (_)</option>
           <option value="conflict">Order conflict</option>
         </select>
@@ -310,6 +312,7 @@ td.t-desc{color:var(--mist)}
     verified: "Behavior verified by hand in GTA VI build 1.0.2.1.",
     corroborated: "Community guide name corroborated by C++ sort-order layout.",
     inferred: "Name inferred from layout bracket and parameter signature.",
+    community: "Named by a contributor outside VI:MP, who tested it in game; its page credits them. Also callable as N_0x<hash>.",
     guide: "Unreviewed community guide name (_... in NativeDB). Test in game.",
     conflict: "Guide name conflicts with binary sort-order layout — verify carefully.",
     unnamed: "Known 64-bit native ID and cell signature; not named yet (N_0x...)."
@@ -381,12 +384,12 @@ td.t-desc{color:var(--mist)}
       name: "result", type: raw.r, units: raw.r === "vector3" ? "meters" : "", desc: TYPE_HINTS[raw.r] || ""
     }] : []);
     const conf = isUnnamed ? "unnamed" : (raw.c || "guide");
-    const search = [raw.n, raw.g || "", raw.id, raw.ns, ov ? ov.summary : ""].join(" ").toLowerCase();
+    const search = [raw.n, raw.g || "", raw.id, raw.ns, ov ? ov.summary : "", ...(raw.a || []), raw.by || ""].join(" ").toLowerCase();
     return {
       key, kind: "game", name: raw.n, rawName: raw.g || null, id: raw.id,
       ns: raw.ns || "_UNNAMED", nsGroup: "GAME", category: raw.ns || "_UNNAMED",
-      side: "client", origin: "gtavi", conf, wrap: !!raw.wrap, unnamed: !!isUnnamed,
-      params, returns, aliases: [],
+      side: "client", origin: "gtavi", conf, wrap: !!raw.wrap, unnamed: !!isUnnamed, by: raw.by || "",
+      params, returns, aliases: raw.a || [],
       summary: ov ? ov.summary : (isUnnamed ? "Unnamed GTA VI game native callable via Lua global or Citizen.InvokeNative." : ("GTA VI game native in namespace " + (raw.ns || "_UNNAMED") + ".")),
       notes: ov ? (ov.notes || "") : "",
       example: ov ? (ov.example || "") : "",
@@ -544,6 +547,13 @@ td.t-desc{color:var(--mist)}
     $("items").innerHTML = html;
   }
 
+  // A contributor's credit: their name, linked to the address meta.contributors gives (http/https only).
+  function creditLink(name) {
+    const c = (meta.contributors || []).find((x) => x.name === name);
+    const url = c && /^https?:\/\//i.test(c.url || "") ? c.url : "";
+    return url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(name)}</a>` : esc(name);
+  }
+
   function renderWelcome() {
     const c = meta.counts;
     const popular = ["CreateVehicle", "GiveWeaponToPed", "SetPlayerModel", "SetPlayerOutfit", "UiPromptSetText", "TriggerClientEvent", "TriggerServerEvent", "VimpDbQuery", "SetPlayerRoutingBucket", "SendNUIMessage", "MumbleSetVoiceChannel", "GetEntityCoords", "AddExplosion", "playerConnecting", "weaponDamageEvent"];
@@ -573,6 +583,7 @@ td.t-desc{color:var(--mist)}
         <div class="callout">
           Looking for <strong>server/client guides, console commands, <code>server.cfg</code> convars, ACE permissions, or <code>vimp.ini</code></strong>? Open the <a href="/docs">Server &amp; Client Docs →</a>
         </div>
+        ${(meta.contributors || []).map((c) => `<div class="callout"><strong>Thanks to ${creditLink(c.name)}</strong> for naming ${Number(c.count || 0).toLocaleString()} natives (filter <em>Community</em>). ${esc(c.what || "")}</div>`).join("")}
         <div class="foot-note">${esc(meta.attribution)}</div>
       </div>`;
   }
@@ -706,6 +717,7 @@ td.t-desc{color:var(--mist)}
       <p class="summary">${esc(r.summary)}</p>
       ${wrapNotice}
       ${r.notes ? `<div class="callout info"><strong>Notes:</strong> ${esc(r.notes)}</div>` : ""}
+      ${r.by ? `<div class="callout"><strong>Named by ${creditLink(r.by)}</strong>, who tested it in GTA VI. Thank you!</div>` : ""}
       ${r.conf && r.kind === "game" ? `<div class="callout${r.conf === "conflict" ? " warn" : ""}"><strong>Confidence (${esc(r.conf)}):</strong> ${esc(CONF_INFO[r.conf] || "")}</div>` : ""}
       ${notesSection(r)}
       ${paramsHtml}
