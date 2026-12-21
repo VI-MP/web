@@ -332,6 +332,7 @@ td.t-desc{color:var(--mist)}
   let byKey = new Map();
   let unnamedLoaded = false;
   let unnamedLoading = null;
+  let profiles = {};
   let filtered = [];
   let shownLimit = PAGE_SIZE;
   let selectedKey = null;
@@ -434,10 +435,12 @@ td.t-desc{color:var(--mist)}
   function ensureUnnamed() {
     if (unnamedLoaded) return Promise.resolve();
     if (unnamedLoading) return unnamedLoading;
-    $("matchCount").textContent = "Loading 4,775 unnamed natives…";
-    unnamedLoading = fetch("/data/natives-unnamed.json")
-      .then((res) => res.json())
-      .then((arr) => {
+    $("matchCount").textContent = "Loading unnamed natives…";
+    // How the story scripts use them (tools/build-profiles.py). A missing file only means that part is not shown.
+    const profilesLoading = fetch("/data/natives-profiles.json").then((res) => (res.ok ? res.json() : {})).catch(() => ({}));
+    unnamedLoading = Promise.all([fetch("/data/natives-unnamed.json").then((res) => res.json()), profilesLoading])
+      .then(([arr, prof]) => {
+        profiles = prof && typeof prof === "object" ? prof : {};
         for (const raw of arr) {
           const rec = normalizeNative(raw, true);
           allRecords.push(rec);
@@ -658,6 +661,19 @@ td.t-desc{color:var(--mist)}
     return `<div class="sec-h">Community notes</div><div class="cnotes">${md ? noteHtml(md) : ""}${add}</div>`;
   }
 
+  // How the game's story scripts use a native with no name yet: a clue to what it does, not a name.
+  function profileSection(r) {
+    const u = r.unnamed && profiles["0x" + (r.id || "").slice(2).toUpperCase()];
+    if (!u) return "";
+    const n = (x) => Number(x || 0).toLocaleString();
+    const near = (u.near || []).filter((name) => byKey.has(name));
+    return `<div class="sec-h">Use in the story scripts</div>
+      <p style="color:var(--mist);margin-bottom:10px">Called <strong>${n(u.c)}</strong> time${u.c === 1 ? "" : "s"} in <strong>${n(u.s)}</strong> script${u.s === 1 ? "" : "s"}.</p>
+      ${u.t && u.t.length ? `<p style="color:var(--mist);margin-bottom:4px">Scripts that call it most:</p><div class="aliases" style="margin-bottom:12px">${u.t.map((t) => `<span class="alias-chip">${esc(t)}</span>`).join("")}</div>` : ""}
+      ${near.length ? `<p style="color:var(--mist);margin-bottom:4px">Often called near:</p><div class="aliases" style="margin-bottom:12px">${near.map((t) => `<a class="alias-chip" href="#${encodeURIComponent(t)}" data-jump-key="${esc(t)}">${esc(t)}</a>`).join("")}</div>` : ""}
+      <p class="cnote-add">A clue to what it does, not a name. Compiled by ${creditLink("Schrubbdiwupp")}.</p>`;
+  }
+
   function renderDetail(r) {
     if (!r) { renderWelcome(); return; }
     const sig = buildLuaSignature(r);
@@ -739,6 +755,7 @@ td.t-desc{color:var(--mist)}
       ${r.notes ? `<div class="callout info"><strong>Notes:</strong> ${esc(r.notes)}</div>` : ""}
       ${r.by ? `<div class="callout">${r.src.length ? `<strong>Name from ${andList(r.src.map(sourceLink))}</strong>${r.via ? `, collected in ${sourceLink(r.via)}` : ""}${r.sc ? ` (its confidence: <code>${esc(r.sc)}</code>)` : ""}, brought to VI:MP by ${creditLink(r.by)}.` : `<strong>Named by ${creditLink(r.by)}</strong>.`} Not tested in game: check it before you rely on it. Thank you!</div>` : ""}
       ${r.conf && r.kind === "game" ? `<div class="callout${r.conf === "conflict" ? " warn" : ""}"><strong>Confidence (${esc(r.conf)}):</strong> ${esc(CONF_INFO[r.conf] || "")}</div>` : ""}
+      ${profileSection(r)}
       ${notesSection(r)}
       ${paramsHtml}
       ${returnsHtml}
