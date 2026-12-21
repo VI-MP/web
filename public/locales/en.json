@@ -55,6 +55,8 @@
   "com.discord": "Announcements, help with setup and players looking for a server.",
   "com.fluxer": "We are on Fluxer too: talk with the community and the team there.",
   "com.github": "Source code, releases and issues. Bug reports and pull requests are welcome.",
+  "com.support": "Support VI:MP on Ko-fi",
+  "com.donations": "We use all donations exclusively to speed up development of VI:MP.",
   "footer": "VI:MP is an independent community project, not affiliated with Rockstar Games or Take-Two. Grand Theft Auto is a trademark of its owners. Barlow and Mr Dafoe fonts under SIL OFL 1.1.",
   "dlg.close": "Close",
   "dlg.title": "Downloading VI:MP",

@@ -55,6 +55,8 @@
   "com.discord": "Anúncios, ajuda para instalar e jogadores procurando servidor.",
   "com.fluxer": "Também estamos no Fluxer: converse lá com a comunidade e a equipe.",
   "com.github": "Código, releases e issues. Relatos de bugs e pull requests são bem-vindos.",
+  "com.support": "Apoie o VI:MP no Ko-fi",
+  "com.donations": "Usamos todo o valor arrecadado exclusivamente para acelerar o desenvolvimento do VI:MP.",
   "footer": "VI:MP é um projeto comunitário independente, sem ligação com a Rockstar Games ou a Take-Two. Grand Theft Auto é uma marca dos seus donos. Fontes Barlow e Mr Dafoe sob SIL OFL 1.1.",
   "dlg.close": "Fechar",
   "dlg.title": "Baixando o VI:MP",
