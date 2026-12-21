@@ -312,7 +312,7 @@ td.t-desc{color:var(--mist)}
     verified: "Behavior verified by hand in GTA VI build 1.0.2.1.",
     corroborated: "Community guide name corroborated by C++ sort-order layout.",
     inferred: "Name inferred from layout bracket and parameter signature.",
-    community: "Named by a contributor outside VI:MP, who tested it in game; its page credits them. Also callable as N_0x<hash>.",
+    community: "A name from a community database outside VI:MP, brought by a contributor. Not tested in game: check it before you rely on it. Its page credits both and gives the database's own confidence. Also callable as N_0x<hash>.",
     guide: "Unreviewed community guide name (_... in NativeDB). Test in game.",
     conflict: "Guide name conflicts with binary sort-order layout — verify carefully.",
     unnamed: "Known 64-bit native ID and cell signature; not named yet (N_0x...)."
@@ -384,11 +384,12 @@ td.t-desc{color:var(--mist)}
       name: "result", type: raw.r, units: raw.r === "vector3" ? "meters" : "", desc: TYPE_HINTS[raw.r] || ""
     }] : []);
     const conf = isUnnamed ? "unnamed" : (raw.c || "guide");
-    const search = [raw.n, raw.g || "", raw.id, raw.ns, ov ? ov.summary : "", ...(raw.a || []), raw.by || ""].join(" ").toLowerCase();
+    const search = [raw.n, raw.g || "", raw.id, raw.ns, ov ? ov.summary : "", ...(raw.a || []), raw.by || "", ...(raw.src || [])].join(" ").toLowerCase();
     return {
       key, kind: "game", name: raw.n, rawName: raw.g || null, id: raw.id,
       ns: raw.ns || "_UNNAMED", nsGroup: "GAME", category: raw.ns || "_UNNAMED",
       side: "client", origin: "gtavi", conf, wrap: !!raw.wrap, unnamed: !!isUnnamed, by: raw.by || "",
+      src: raw.src || [], via: raw.via || "", sc: raw.sc || "",
       params, returns, aliases: raw.a || [],
       summary: ov ? ov.summary : (isUnnamed ? "Unnamed GTA VI game native callable via Lua global or Citizen.InvokeNative." : ("GTA VI game native in namespace " + (raw.ns || "_UNNAMED") + ".")),
       notes: ov ? (ov.notes || "") : "",
@@ -554,6 +555,25 @@ td.t-desc{color:var(--mist)}
     return url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(name)}</a>` : esc(name);
   }
 
+  // A source's credit: the project a community name comes from, linked to meta.sources (http/https only).
+  function sourceLink(key) {
+    const s = (meta.sources || []).find((x) => x.key === key);
+    if (!s) return esc(key);
+    const url = /^https?:\/\//i.test(s.url || "") ? s.url : "";
+    return url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(s.name)}</a>` : esc(s.name);
+  }
+  function andList(items) {
+    return items.length < 2 ? items.join("") : items.slice(0, -1).join(", ") + " and " + items[items.length - 1];
+  }
+  // The credit line of the sources: the projects that give names, then the index they were collected in.
+  function sourcesCredit() {
+    const all = meta.sources || [];
+    const via = all.filter((x) => x.via);
+    const from = all.filter((x) => !via.includes(x) && x.count > 0);
+    if (!from.length) return "";
+    return `The names come from ${andList(from.map((x) => sourceLink(x.key)))}${via.length ? `, collected in ${andList(via.map((x) => sourceLink(x.key)))}` : ""}. Thanks to all of them.`;
+  }
+
   function renderWelcome() {
     const c = meta.counts;
     const popular = ["CreateVehicle", "GiveWeaponToPed", "SetPlayerModel", "SetPlayerOutfit", "UiPromptSetText", "TriggerClientEvent", "TriggerServerEvent", "VimpDbQuery", "SetPlayerRoutingBucket", "SendNUIMessage", "MumbleSetVoiceChannel", "GetEntityCoords", "AddExplosion", "playerConnecting", "weaponDamageEvent"];
@@ -583,7 +603,7 @@ td.t-desc{color:var(--mist)}
         <div class="callout">
           Looking for <strong>server/client guides, console commands, <code>server.cfg</code> convars, ACE permissions, or <code>vimp.ini</code></strong>? Open the <a href="/docs">Server &amp; Client Docs →</a>
         </div>
-        ${(meta.contributors || []).map((c) => `<div class="callout"><strong>Thanks to ${creditLink(c.name)}</strong> for naming ${Number(c.count || 0).toLocaleString()} natives (filter <em>Community</em>). ${esc(c.what || "")}</div>`).join("")}
+        ${(meta.contributors || []).map((c) => `<div class="callout"><strong>Thanks to ${creditLink(c.name)}</strong> for bringing ${Number(c.count || 0).toLocaleString()} native names (filter <em>Community</em>). ${esc(c.what || "")} ${sourcesCredit()}</div>`).join("")}
         <div class="foot-note">${esc(meta.attribution)}</div>
       </div>`;
   }
@@ -717,7 +737,7 @@ td.t-desc{color:var(--mist)}
       <p class="summary">${esc(r.summary)}</p>
       ${wrapNotice}
       ${r.notes ? `<div class="callout info"><strong>Notes:</strong> ${esc(r.notes)}</div>` : ""}
-      ${r.by ? `<div class="callout"><strong>Named by ${creditLink(r.by)}</strong>, who tested it in GTA VI. Thank you!</div>` : ""}
+      ${r.by ? `<div class="callout">${r.src.length ? `<strong>Name from ${andList(r.src.map(sourceLink))}</strong>${r.via ? `, collected in ${sourceLink(r.via)}` : ""}${r.sc ? ` (its confidence: <code>${esc(r.sc)}</code>)` : ""}, brought to VI:MP by ${creditLink(r.by)}.` : `<strong>Named by ${creditLink(r.by)}</strong>.`} Not tested in game: check it before you rely on it. Thank you!</div>` : ""}
       ${r.conf && r.kind === "game" ? `<div class="callout${r.conf === "conflict" ? " warn" : ""}"><strong>Confidence (${esc(r.conf)}):</strong> ${esc(CONF_INFO[r.conf] || "")}</div>` : ""}
       ${notesSection(r)}
       ${paramsHtml}
