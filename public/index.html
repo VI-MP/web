@@ -52,8 +52,12 @@ a.card{display:block;color:inherit;transition:transform .15s,background .15s}a.c
 ol{list-style:none;counter-reset:s}li{counter-increment:s;display:flex;gap:20px;padding:16px 0;border-bottom:1px solid var(--line)}
 li:before{content:counter(s);font-family:var(--display);font-weight:900;font-style:italic;font-size:44px;line-height:.9;color:var(--flamingo);min-width:34px}
 code{font-family:Consolas,monospace;background:var(--night-3);padding:2px 8px;font-size:14px;color:var(--sun)}
-#srv{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--night-1)}
+#srv .tbl{overflow-x:auto}#srv [hidden]{display:none}table{width:100%;border-collapse:collapse;background:var(--night-1)}
 th{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--mist-2);font-size:13px;text-align:left;padding:12px 16px;background:var(--night-2)}
+.find{display:block;width:100%;max-width:340px;margin-bottom:14px;padding:10px 14px;background:var(--night-1);border:1px solid var(--line);border-radius:0;color:var(--sand);font:inherit;font-size:16px}.find::placeholder{color:var(--mist-2)}
+.pager{display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--mist);font-size:15px}.pager span{margin-right:auto}.pager span,.pager button{white-space:nowrap}
+.pager button{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:14px;padding:8px 16px;background:var(--night-2);color:var(--sand);border:1px solid var(--line);cursor:pointer}.pager button:hover:enabled{border-color:var(--aqua)}.pager button:disabled{opacity:.4;cursor:default}
+.find:focus-visible,.pager button:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
 td{padding:13px 16px;border-top:1px solid var(--line);font-family:var(--display);font-weight:600;font-size:19px;letter-spacing:.02em}.official{display:inline-block;margin-left:10px;padding:1px 6px;background:var(--flamingo);color:var(--night-0);font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.1em;vertical-align:3px}td:nth-child(4){color:var(--mist);font-size:16px}
 #res .card{display:flex;flex-direction:column}#res .card p{flex:1}
 .rtags{margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap}.rtag{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.1em;padding:1px 6px;border:1px solid var(--line);color:var(--mist)}
@@ -66,7 +70,7 @@ td{padding:13px 16px;border-top:1px solid var(--line);font-family:var(--display)
 
 
 
-@media(max-width:600px){.disc{opacity:.1}}
+@media(max-width:600px){.disc{opacity:.1}.pager button{padding:8px 10px}}
 
 
 
@@ -203,12 +207,30 @@ document.addEventListener("click",function(e){
 ready.then(function(){return fetch("https://masterlist.vimp.app/servers")}).then(function(r){return r.json()}).then(function(d){
 var el=document.getElementById("srv"),l=d.servers||[];
 if(!l.length){el.innerHTML='<div class="empty">'+t("servers.none")+'</div>';return}
-var t0=document.createElement("table"),hr=t0.insertRow();["servers.name","servers.players","servers.version","servers.address"].forEach(function(k){var th=document.createElement("th");th.textContent=t(k);hr.appendChild(th)});hr.appendChild(document.createElement("th"));
-l.forEach(function(s){var tr=t0.insertRow();[s.name,s.players+(s.max_players?" / "+s.max_players:""),s.version,s.ip+":"+s.port].forEach(function(v){tr.insertCell().textContent=v});
-if(s.official){var b=document.createElement("span");b.className="official";b.title=t("tag.official.title");b.textContent=t("tag.official");tr.cells[0].appendChild(b)}
+// The whole list, PER servers at a time, in the masterlist's order (official first, then by players). The search box
+// looks through every page, by name or address.
+var PER=10,page=0,shown=l;
+function make(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+function row(tb,s){var tr=tb.insertRow();[s.name,s.players+(s.max_players?" / "+s.max_players:""),s.version,s.ip+":"+s.port].forEach(function(v){tr.insertCell().textContent=v});
+if(s.official){var b=make("span","official",t("tag.official"));b.title=t("tag.official.title");tr.cells[0].appendChild(b)}
 // Join: vimp://connect/<ip>:<port> opens VI:MP on that server (VI:MP 0.3.0-beta.3+, cli/src/link.rs)
-var c=tr.insertCell();c.className="j";if(/^[A-Za-z0-9.-]+$/.test(s.ip)&&/^[0-9]{1,5}$/.test(String(s.port))){var j=document.createElement("a");j.className="btn b1 join";j.href="vimp://connect/"+s.ip+":"+s.port;j.title=t("servers.join.title");j.textContent=t("servers.join");c.appendChild(j)}});
-el.textContent="";el.appendChild(t0)}).catch(function(){document.getElementById("srv").innerHTML='<div class="empty">'+t("servers.error")+'</div>'});
+var c=tr.insertCell();c.className="j";if(/^[A-Za-z0-9.-]+$/.test(s.ip)&&/^[0-9]{1,5}$/.test(String(s.port))){var j=make("a","btn b1 join",t("servers.join"));j.href="vimp://connect/"+s.ip+":"+s.port;j.title=t("servers.join.title");c.appendChild(j)}}
+var find=make("input","find");find.type="search";find.placeholder=t("servers.search");find.setAttribute("aria-label",t("servers.search"));
+var box=make("div","tbl"),t0=make("table"),hr=t0.createTHead().insertRow(),tb=t0.createTBody();
+["servers.name","servers.players","servers.version","servers.address"].forEach(function(k){hr.appendChild(make("th","",t(k)))});hr.appendChild(make("th"));box.appendChild(t0);
+var none=make("div","empty",t("servers.nomatch")),bar=make("div","pager"),count=make("span"),prev=make("button","","← "+t("servers.prev")),next=make("button","",t("servers.next")+" →");
+prev.type=next.type="button";count.setAttribute("role","status");bar.appendChild(count);bar.appendChild(prev);bar.appendChild(next);
+function draw(){
+  var n=shown.length,from=page*PER,to=Math.min(from+PER,n);
+  tb.textContent="";shown.slice(from,to).forEach(function(s){row(tb,s)});
+  box.hidden=!n;none.hidden=!!n;prev.hidden=next.hidden=n<=PER;prev.disabled=!page;next.disabled=to>=n;
+  count.textContent=n?t("servers.range",{from:from+1,to:to,total:n}):"";
+}
+prev.addEventListener("click",function(){page--;draw()});next.addEventListener("click",function(){page++;draw()});
+find.addEventListener("input",function(){var q=find.value.trim().toLowerCase();page=0;
+  shown=l.filter(function(s){return (s.name+" "+s.ip+":"+s.port).toLowerCase().indexOf(q)>=0});draw()});
+el.textContent="";[find,box,none,bar].forEach(function(e){el.appendChild(e)});draw();
+}).catch(function(){document.getElementById("srv").innerHTML='<div class="empty">'+t("servers.error")+'</div>'});
 
 // When nothing takes a Join link the page keeps the focus: then a hint says to install VI:MP.
 (function(){var h=document.getElementById("hint"),left=false,timer=0;
