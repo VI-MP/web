@@ -35,6 +35,17 @@ export function choose(list) {
 // Whether an answer names something to download (a stored one is used only then).
 export const usable = (d) => !!(d && (d.stable || d.beta) && (d.stable || d.beta).url);
 
+// What updates.vimp.app (updates/) offers, or null when it does not answer with a download.
+export async function fromUpdates() {
+  try {
+    const r = await fetch("https://updates.vimp.app/release.json", { signal: AbortSignal.timeout(5000) });
+    const out = r.ok ? await r.json() : null;
+    return usable(out) ? out : null;
+  } catch {
+    return null;
+  }
+}
+
 // GitHub's releases of `repo`. A token (optional) gets the account's own rate limit instead of the shared one.
 export async function fromGitHub(repo, token) {
   const headers = { "user-agent": "vimp.app", accept: "application/vnd.github+json" };

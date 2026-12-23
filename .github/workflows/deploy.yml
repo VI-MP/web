@@ -49,6 +49,8 @@ jobs:
       - run: node tools/release-snapshot.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      # updates.vimp.app (updates/): its tests now, its deploy after the site's, which does not need it to go out.
+      - run: node --test updates/test/*.test.mjs
       # wrangler 4: the action's default (3.90) drops [assets] run_worker_first, which sends /download and
       # /release.json to the Worker. It works today only because no static file has those names; resources.vimp.app,
       # with single-page-application fallback, lost its Discord sign-in that way.
@@ -58,3 +60,10 @@ jobs:
           wranglerVersion: "4.173.1"
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - uses: cloudflare/wrangler-action@v3
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        with:
+          wranglerVersion: "4.173.1"
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: updates

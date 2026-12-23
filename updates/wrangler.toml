@@ -1,0 +1,23 @@
+# updates.vimp.app: which VI:MP releases there are and where their files come from (README.md here). Released launchers
+# call this hostname, so it must never change. A push to main publishes it (../.github/workflows/deploy.yml).
+name = "vimp-updates"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+routes = [{ pattern = "updates.vimp.app", custom_domain = true }]
+
+[vars]
+# Who is asked for the releases, in order: the first that answers wins. "github" is RELEASES_REPO's releases, "r2" the
+# copy in the bucket below. To stop using GitHub: "r2".
+SOURCES = "github,r2"
+RELEASES_REPO = "VI-MP/VI-MP"
+
+# The copy of the newest releases, served when GitHub does not have them. Until the binding is here there is no copy.
+# Created once with `npx wrangler r2 bucket create vimp-releases`.
+# [[r2_buckets]]
+# binding = "FILES"
+# bucket_name = "vimp-releases"
+
+# Copies the newest stable and beta into the bucket.
+[triggers]
+crons = ["*/15 * * * *"]

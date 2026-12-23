@@ -1,15 +1,15 @@
 // vimp.app: the page and its files come from public/ (static assets). This Worker only answers the routes that
-// need the latest release from GitHub:
+// need the latest release, which updates.vimp.app says (updates/), or GitHub when it does not answer:
 //   GET /release.json   {stable, beta}: version, kind (installer|zip), file, size, url, notes, date
 //   GET /download       302 to the latest stable Windows download
 //   GET /download/beta  302 to the latest beta (or stable, when no beta is newer)
 //   GET /join/<host>:<port>  the page public/join.html (the Join button of a player's Discord presence)
-// RELEASES_REPO (wrangler.toml) says which repo's releases these are. Answers are cached for 5 minutes; when GitHub
-// does not answer, the last good one stands in (see releases()). GITHUB_TOKEN (optional, a secret set in Cloudflare,
+// RELEASES_REPO (wrangler.toml) says which repo's releases GitHub is asked for. Answers are cached for 5 minutes; when
+// neither answers, the last good one stands in (see releases()). GITHUB_TOKEN (optional, a secret set in Cloudflare,
 // never in this repo) gives the requests their own rate limit.
 //   GET /admin, /admin/stats.json  VI:MP's own metrics, only behind Cloudflare Access (src/metrics.js)
 
-import { fromGitHub, usable } from "./releases.js";
+import { fromGitHub, fromUpdates, usable } from "./releases.js";
 import { admin, count, scheduled } from "./metrics.js";
 
 const TTL = 300;
@@ -34,7 +34,7 @@ async function releases(env, ctx) {
   const hit = await readJson(await cache.match(FRESH));
   if (usable(hit)) return hit;
   try {
-    const out = await fromGitHub(env.RELEASES_REPO, env.GITHUB_TOKEN);
+    const out = (await fromUpdates()) || (await fromGitHub(env.RELEASES_REPO, env.GITHUB_TOKEN));
     ctx.waitUntil(Promise.all([cache.put(FRESH, stored(out, TTL)), cache.put(LAST, stored(out, LAST_TTL))]));
     return out;
   } catch (e) {
