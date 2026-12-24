@@ -63,6 +63,7 @@
   "dlg.ok": "Entendido",
   "dl.windows": "Windows 10/11, 64 bits",
   "dl.new": "Novedades",
+  "dl.source": "Código fuente",
   "dl.beta": "Prueba la beta v{version}",
   "dlg.title.v": "Descargando VI:MP v{version}",
   "dlg.while": "Mientras se descarga, así se juega:",

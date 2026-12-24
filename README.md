@@ -1,8 +1,8 @@
 # vimp.app
 
 The VI:MP website: static files in `public/`, served by the Cloudflare Worker `vimp-web` on `vimp.app`.
-`src/worker.js` only answers `/release.json`, `/download` and `/download/beta` from the latest GitHub release
-(`RELEASES_REPO` in `wrangler.toml`), and `/join/<server>` (below).
+`src/worker.js` only answers `/release.json`, `/download` and `/download/beta` from the latest release, which
+[updates.vimp.app](updates/README.md) says (GitHub when it does not answer: `RELEASES_REPO` in `wrangler.toml`), and `/join/<server>` (below).
 
 When GitHub does not answer the Worker (its limit for requests without a token is per IP, and Cloudflare's IPs
 are shared), the last good answer stands in: the data centre's own copy, else `public/data/release.json`, which the
