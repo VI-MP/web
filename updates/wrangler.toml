@@ -2,13 +2,14 @@
 # call this hostname, so it must never change. A push to main publishes it (../.github/workflows/deploy.yml).
 name = "vimp-updates"
 main = "src/worker.js"
-compatibility_date = "2026-12-01"
+compatibility_date = "2026-12-23"
 
 routes = [{ pattern = "updates.vimp.app", custom_domain = true }]
 
 [vars]
 # Who is asked for the releases, in order: the first that answers wins. "github" is RELEASES_REPO's releases, "r2" the
-# copy in the bucket below. To stop using GitHub: "r2".
+# copy in the bucket below, "forgejo" the releases of the Forgejo in the secrets FORGEJO_URL, FORGEJO_REPO and
+# FORGEJO_TOKEN (README.md). Anything but GitHub needs players on a launcher that has the release key.
 SOURCES = "github,r2"
 RELEASES_REPO = "VI-MP/VI-MP"
 

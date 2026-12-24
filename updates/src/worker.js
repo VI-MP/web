@@ -4,12 +4,15 @@
 //   GET /v1/latest/stable|beta  one release (beta: the newest of all, pre-releases included)
 //   GET /release.json           {stable, beta} for the website
 //   GET /download[/beta]        302 to the newest Windows installer
-//   GET /download/<tag>/<file>  one file: 302 to GitHub, or the bucket's copy
+//   GET /download/<tag>/<file>  one file: 302 to GitHub, or the file itself (the bucket's copy, or Forgejo's)
+//   GET /health                 where the releases come from right now
+//   GET /admin                  the maintainer's panel (admin.js)
 //
 // This Worker is not trusted to say what is safe to install. A launcher takes a file from VI-MP's GitHub releases, or
 // one whose SHA256SUMS.txt carries a signature made with the release key, which is never stored in Cloudflare.
 
 import { pickAsset } from "../../src/releases.js";
+import { admin } from "./admin.js";
 
 const HOST = "https://updates.vimp.app";
 const TTL = 300;
@@ -66,6 +69,32 @@ export const latest = (list, channel) => list.find((r) => playable(r) && (channe
 
 // ---- where releases come from ----
 
+// A launcher refuses a file that is not on VI-MP's GitHub unless its release is signed, so a release without a
+// signature is not offered from anywhere else: a source with none counts as having no releases.
+const signed = (r) => r.assets.some((a) => a.name === "SHA256SUMS.txt.sig");
+
+// The same releases with this host's file addresses (/download/<tag>/<file>).
+const ours = (list) =>
+  list.filter(signed).map((r) => ({
+    ...r,
+    assets: r.assets.map((a) => ({ ...a, browser_download_url: `${HOST}/download/${r.tag_name}/${a.name}` })),
+  }));
+
+// Asks the Forgejo that holds the code, which wants a sign-in: the token is only ever sent to FORGEJO_URL, so an
+// answer that sends us elsewhere is refused.
+async function forgejo(env, path, init = {}) {
+  if (!env.FORGEJO_URL || !env.FORGEJO_REPO || !env.FORGEJO_TOKEN) throw new Error("forgejo: not set up");
+  const headers = { ...init.headers, authorization: `token ${env.FORGEJO_TOKEN}`, "user-agent": "updates.vimp.app" };
+  const r = await fetch(env.FORGEJO_URL.replace(/\/+$/, "") + path, { ...init, headers, redirect: "manual" });
+  if (r.status !== 200) {
+    await r.body?.cancel();
+    throw new Error(`forgejo ${r.status}`);
+  }
+  return r;
+}
+
+const forgejoFile = (env, tag, name, init) => forgejo(env, `/${env.FORGEJO_REPO}/releases/download/${tag}/${name}`, init);
+
 const sources = {
   async github(env) {
     const headers = { "user-agent": "updates.vimp.app", accept: "application/vnd.github+json" };
@@ -77,10 +106,12 @@ const sources = {
   async r2(env) {
     const o = env.FILES && (await env.FILES.get(INDEX));
     if (!o) throw new Error("r2: no copy");
-    return (await o.json()).map((r) => ({
-      ...r,
-      assets: r.assets.map((a) => ({ ...a, browser_download_url: `${HOST}/download/${r.tag_name}/${a.name}` })),
-    }));
+    return ours(await o.json());
+  },
+  async forgejo(env) {
+    const r = await forgejo(env, `/api/v1/repos/${env.FORGEJO_REPO}/releases?draft=false&limit=50`, { signal: AbortSignal.timeout(5000) });
+    // Its pages want a sign-in: no link to them.
+    return ours(tidy(await r.json()).map((r) => ({ ...r, html_url: "" })));
   },
 };
 
@@ -93,7 +124,7 @@ async function releases(env, ctx) {
   const hit = await cache.match(FRESH);
   if (hit) return hit.json();
   const errors = [];
-  for (const name of env.SOURCES.split(",").map((s) => s.trim())) {
+  for (const name of names(env)) {
     try {
       const list = await sources[name](env);
       if (!latest(list, "beta")) throw new Error(`${name}: no release with a Windows zip`);
@@ -111,13 +142,16 @@ async function releases(env, ctx) {
   return list;
 }
 
+const names = (env) => env.SOURCES.split(",").map((s) => s.trim());
+
 // ---- the copy in the bucket ----
 
-// Copies the newest stable and beta from GitHub into the bucket, then lists them in index.json, which keeps what it
+// Copies the newest stable and beta from the first source that is not the bucket into the bucket, then lists them in index.json, which keeps what it
 // already had. A release is listed only once every file of it is there.
 export async function mirror(env) {
-  if (!env.FILES || !env.SOURCES.split(",").some((s) => s.trim() === "github")) return;
-  const list = await sources.github(env);
+  const from = names(env).find((n) => n !== "r2");
+  if (!env.FILES || !from) return;
+  const list = await sources[from](env);
   const had = await env.FILES.get(INDEX);
   const index = had ? await had.json() : [];
   const wanted = new Set([latest(list, "stable"), latest(list, "beta")].filter(Boolean));
@@ -130,7 +164,9 @@ export async function mirror(env) {
     for (const a of rel.assets) {
       const old = same && same.assets.find((o) => o.name === a.name);
       if (old && old.digest && old.digest === a.digest) continue;
-      const r = await fetch(a.browser_download_url, { headers: { "user-agent": "updates.vimp.app" } });
+      const r = from === "forgejo"
+        ? await forgejoFile(env, rel.tag_name, a.name)
+        : await fetch(a.browser_download_url, { headers: { "user-agent": "updates.vimp.app" } });
       if (!r.ok) throw new Error(`${a.name}: ${r.status}`);
       const sha256 = /^sha256:([0-9a-f]{64})$/.exec(a.digest || "")?.[1];
       // R2 refuses the file when it does not match GitHub's digest.
@@ -161,17 +197,35 @@ async function file(env, ctx, tag, name) {
   if (!TAG.test(tag) || !FILE.test(name)) return json({ message: "Not Found" }, 404);
   const asset = (await releases(env, ctx)).find((r) => r.tag_name === tag)?.assets.find((a) => a.name === name);
   if (asset && !asset.browser_download_url.startsWith(HOST + "/")) return Response.redirect(asset.browser_download_url, 302);
+  const answer = (body, size, etag) =>
+    new Response(body, {
+      headers: {
+        "content-type": "application/octet-stream",
+        "content-length": String(size),
+        "content-disposition": `attachment; filename="${name}"`,
+        "x-content-type-options": "nosniff",
+        ...(etag && { etag }),
+      },
+    });
   const o = env.FILES && (await env.FILES.get(`${tag}/${name}`));
-  if (!o) return json({ message: "Not Found" }, 404);
-  return new Response(o.body, {
-    headers: {
-      "content-type": "application/octet-stream",
-      "content-length": String(o.size),
-      "content-disposition": `attachment; filename="${name}"`,
-      "x-content-type-options": "nosniff",
-      etag: o.httpEtag,
-    },
-  });
+  if (o) return answer(o.body, o.size, o.httpEtag);
+  // Only a file of a release that is listed: the rest of the repository stays private.
+  if (!asset || !names(env).includes("forgejo")) return json({ message: "Not Found" }, 404);
+  return answer((await forgejoFile(env, tag, name)).body, asset.size);
+}
+
+// Where the releases come from: the host of the newest beta's files, and whether a launcher could take them from here.
+async function health(env, ctx) {
+  const list = await releases(env, ctx).catch(() => []);
+  const [stable, beta] = [latest(list, "stable"), latest(list, "beta")];
+  return {
+    service: "VI:MP updates",
+    ok: !!beta,
+    sources: names(env),
+    files: beta && new URL(beta.assets[0].browser_download_url).host,
+    stable: stable && { tag: stable.tag_name, signed: signed(stable) },
+    beta: beta && { tag: beta.tag_name, signed: signed(beta) },
+  };
 }
 
 export default {
@@ -184,6 +238,8 @@ export default {
     try {
       if (path === "/") return Response.redirect("https://vimp.app/", 302);
       if (path === "/v1/releases") return json(await releases(env, ctx));
+      if (path === "/health") return json(await health(env, ctx));
+      if (path === "/admin" || path === "/admin/") return await admin(req, env, ctx, () => health(env, ctx));
       const ch = /^\/v1\/latest\/(stable|beta)$/.exec(path)?.[1];
       if (ch) {
         const r = latest(await releases(env, ctx), ch);

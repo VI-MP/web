@@ -6,7 +6,7 @@ import worker, { compare, mirror } from "../src/worker.js";
 const GH = "https://github.com/VI-MP/VI-MP/releases/download";
 const rel = (tag, prerelease, extra = {}) => ({
   tag_name: tag, prerelease, draft: false, html_url: "h", body: "notes", published_at: "2026-12-20T00:00:00Z", author: { login: "x" },
-  assets: ["windows-x64.zip", "SUMS"].map((s) => (s === "SUMS" ? "SHA256SUMS.txt" : `VI-MP-${tag}-${s}`)).concat(`VI-MP-Setup-${tag}-windows-x64.exe`)
+  assets: [`VI-MP-${tag}-windows-x64.zip`, "SHA256SUMS.txt", "SHA256SUMS.txt.sig", `VI-MP-Setup-${tag}-windows-x64.exe`]
     .map((name) => ({ name, size: 3, digest: "sha256:" + "a".repeat(64), browser_download_url: `${GH}/${tag}/${name}` })),
   ...extra,
 });
@@ -105,9 +105,9 @@ test("GitHub gone: the bucket's copy answers, with this host's addresses", async
   const a = setup({ list, files });
   await mirror(a.env);
   assert.deepEqual(JSON.parse(files.m.get("index.json")).map((r) => r.tag_name), ["v0.3.8-beta.10", "v0.3.7"]);
-  assert.equal(a.net.downloaded, 6);
+  assert.equal(a.net.downloaded, 8);
   await mirror(a.env);
-  assert.equal(a.net.downloaded, 6, "nothing new, nothing copied");
+  assert.equal(a.net.downloaded, 8, "nothing new, nothing copied");
 
   const { get } = setup({ github: 404, files });
   const r = await (await get("/v1/latest/stable")).json();
@@ -124,4 +124,72 @@ test("a copy that breaks half way is not listed", async () => {
   globalThis.fetch = async (u) => (u.includes("Setup") ? new Response("no", { status: 500 }) : ok(u));
   await assert.rejects(mirror(env));
   assert.equal(files.m.has("index.json"), false);
+});
+
+test("the bucket offers signed releases only", async () => {
+  const files = bucket();
+  const unsigned = rel("v0.3.8", false);
+  unsigned.assets = unsigned.assets.filter((a) => !a.name.endsWith(".sig"));
+  await mirror(setup({ list: [unsigned, rel("v0.3.7", false)], files }).env);
+  await mirror(setup({ list: [rel("v0.3.7", false)], files }).env);
+  const { get } = setup({ github: 404, files });
+  assert.deepEqual((await (await get("/v1/releases")).json()).map((r) => r.tag_name), ["v0.3.7"]);
+});
+
+// A Forgejo that wants its token, with the releases of `list`.
+function withForgejo(list, { files, status = 200 } = {}) {
+  const s = setup({ github: 404, files });
+  Object.assign(s.env, { SOURCES: "forgejo,r2", FORGEJO_URL: "https://git.example", FORGEJO_REPO: "vimp/vimp", FORGEJO_TOKEN: "secret" });
+  const asked = [];
+  const state = { status };
+  globalThis.fetch = async (url, init) => {
+    asked.push(url);
+    assert.ok(url.startsWith("https://git.example/"), url);
+    assert.equal(init.headers.authorization, "token secret");
+    assert.equal(init.redirect, "manual");
+    if (state.status !== 200) return new Response(null, { status: state.status, headers: { location: "https://elsewhere.example/" } });
+    return url.includes("/api/v1/") ? Response.json(list) : new Response("abc");
+  };
+  return { ...s, asked, state };
+}
+
+test("Forgejo: the same launcher addresses, and the files without an account", async () => {
+  const { get, asked } = withForgejo(list.map((r) => ({ ...r, html_url: "https://git.example/private" })));
+  const r = await (await get("/v1/latest/stable")).json();
+  assert.equal(r.assets[0].browser_download_url, "https://updates.vimp.app/download/v0.3.7/VI-MP-v0.3.7-windows-x64.zip");
+  assert.doesNotMatch(await (await get("/v1/releases")).text(), /git\.example|secret/);
+  const f = await get("/download/v0.3.7/VI-MP-v0.3.7-windows-x64.zip");
+  assert.equal(await f.text(), "abc");
+  assert.equal(asked.at(-1), "https://git.example/vimp/vimp/releases/download/v0.3.7/VI-MP-v0.3.7-windows-x64.zip");
+  const before = asked.length;
+  for (const p of ["/download/v0.3.7/private.txt", "/download/v0.3.9/VI-MP-v0.3.9-windows-x64.zip", "/download/v0.3.7/..%2Fx"]) assert.equal((await get(p)).status, 404, p);
+  assert.equal(asked.length, before, "unlisted files are not asked for");
+  assert.deepEqual(await (await get("/health")).json(), {
+    service: "VI:MP updates", ok: true, sources: ["forgejo", "r2"], files: "updates.vimp.app",
+    stable: { tag: "v0.3.7", signed: true }, beta: { tag: "v0.3.8-beta.10", signed: true },
+  });
+});
+
+test("Forgejo: a redirect is refused, and the bucket answers when it is down", async () => {
+  const files = bucket();
+  const a = withForgejo(list, { files });
+  await mirror(a.env);
+  const b = withForgejo(list, { files, status: 302 });
+  assert.equal((await (await b.get("/v1/latest/stable")).json()).tag_name, "v0.3.7");
+  assert.equal(await (await b.get("/download/v0.3.7/SHA256SUMS.txt")).text(), "abc");
+  assert.equal((await withForgejo(list, { status: 302 }).get("/v1/releases")).status, 503);
+});
+
+test("the panel is the maintainer's only", async () => {
+  const { env, get } = setup({ list });
+  const ask = (access) => worker.fetch(new Request("https://updates.vimp.app/admin"), env, { waitUntil() {}, access });
+  const as = (aud, email) => ({ aud, getIdentity: async () => ({ email }) });
+  assert.equal((await ask(as(undefined, undefined))).status, 403, "no secrets: nobody");
+  Object.assign(env, { ADMIN_AUD: "app", ADMIN_EMAIL: "me@example.com" });
+  assert.equal((await get("/admin")).status, 403);
+  assert.equal((await ask(as("other", "me@example.com"))).status, 403);
+  assert.equal((await ask(as("app", "you@example.com"))).status, 403);
+  const r = await ask(as("app", "Me@example.com"));
+  assert.equal(r.status, 200);
+  assert.match(await r.text(), /v0\.3\.7/);
 });
