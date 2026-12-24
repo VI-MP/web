@@ -23,7 +23,8 @@ Released launchers call these, so they only grow. Tests: `node --test updates/te
 `SOURCES` in `wrangler.toml`, in order; the first that answers wins:
 
 - `github`: the releases of `RELEASES_REPO`. File addresses are GitHub's own. An optional `GITHUB_TOKEN` secret (a
-  read-only token) gives the requests their own rate limit.
+  read-only token) gives the requests their own rate limit. Without it GitHub refuses some of them; the list the
+  scheduled job left in the bucket (`latest.json`) answers then.
 - `r2`: a copy in the R2 bucket `vimp-releases`, given out from `/download/<tag>/<file>`. Every 15 minutes the Worker
   copies the newest stable and beta from the source before it, and keeps the ones it had. It answers once a stable
   release in it is signed. To download from the bucket instead of GitHub: `SOURCES = "r2,github"`, after that.

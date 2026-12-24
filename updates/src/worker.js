@@ -22,6 +22,7 @@ const RETRY = 120;
 const FRESH = HOST + "/__cache/releases";
 const LAST = HOST + "/__cache/releases-last";
 const INDEX = "index.json";
+const LATEST = "latest.json";
 
 const TAG = /^v\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$/;
 const FILE = /^[0-9A-Za-z][0-9A-Za-z._-]*$/;
@@ -119,7 +120,9 @@ const sources = {
 const stored = (d, ttl) => new Response(JSON.stringify(d), { headers: { "cache-control": `max-age=${ttl}` } });
 
 // The releases: this data centre's answer of the last 5 minutes, else the first source that has any, else the last
-// good answer (then kept RETRY seconds, so that a source that is down is not asked on every request).
+// good answer (then kept RETRY seconds, so that a source that is down is not asked on every request). GitHub refuses
+// some of a Worker's requests (its addresses are shared), so the scheduled job leaves the last good list in the bucket
+// for every data centre; the one this data centre kept is for when there is no bucket.
 async function releases(env, ctx) {
   const cache = caches.default;
   const hit = await cache.match(FRESH);
@@ -138,7 +141,7 @@ async function releases(env, ctx) {
     }
   }
   console.log("releases: " + errors.join("; "));
-  const last = await cache.match(LAST);
+  const last = (await env.FILES?.get(LATEST).catch(() => null)) || (await cache.match(LAST));
   if (!last) throw new Error(errors.join("; "));
   const list = await last.json();
   ctx.waitUntil(cache.put(FRESH, stored(list, RETRY)));
@@ -155,6 +158,7 @@ export async function mirror(env) {
   const from = names(env).find((n) => n !== "r2");
   if (!env.FILES || !from) return;
   const list = await sources[from](env);
+  if (latest(list, "stable")) await env.FILES.put(LATEST, JSON.stringify(list));
   const had = await env.FILES.get(INDEX);
   const index = had ? await had.json() : [];
   const wanted = new Set([latest(list, "stable"), latest(list, "beta")].filter(Boolean));
