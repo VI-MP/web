@@ -5,6 +5,7 @@
 //   GET /release.json           {stable, beta} for the website
 //   GET /download[/beta]        302 to the newest Windows installer
 //   GET /download/<tag>/<file>  one file: 302 to GitHub, or the file itself (the bucket's copy, or Forgejo's)
+//   GET /source/<tag>           the source code of a version (GPL): its own archive, or its tag on GitHub
 //   GET /health                 where the releases come from right now
 //   GET /admin                  the maintainer's panel (admin.js)
 //
@@ -127,7 +128,9 @@ async function releases(env, ctx) {
   for (const name of names(env)) {
     try {
       const list = await sources[name](env);
-      if (!latest(list, "beta")) throw new Error(`${name}: no release with a Windows zip`);
+      // The newest stable one is always out there: a source without it (a bucket whose stable release is not signed)
+      // would take it away from the site and the launchers.
+      if (!latest(list, "stable")) throw new Error(`${name}: no stable release with a Windows zip`);
       ctx.waitUntil(Promise.all([cache.put(FRESH, stored(list, TTL)), cache.put(LAST, stored(list, LAST_TTL))]));
       return list;
     } catch (e) {
@@ -204,6 +207,7 @@ async function file(env, ctx, tag, name) {
         "content-length": String(size),
         "content-disposition": `attachment; filename="${name}"`,
         "x-content-type-options": "nosniff",
+        "x-source-code": `${HOST}/source/${tag}`,
         ...(etag && { etag }),
       },
     });
@@ -253,6 +257,13 @@ export default {
         if (path === "/release.json") return json(out);
         const to = (path === "/download/beta" && out.beta) || out.stable || out.beta;
         return Response.redirect(to.url, 302);
+      }
+      const src = /^\/source\/([^/]+)$/.exec(path)?.[1];
+      if (src) {
+        const r = TAG.test(src) && (await releases(env, ctx)).find((r) => r.tag_name === src);
+        if (!r) return json({ message: "Not Found" }, 404);
+        const own = r.assets.find((a) => a.name === `VI-MP-${src}-source.tar.gz`);
+        return Response.redirect(own ? own.browser_download_url : `https://github.com/${env.RELEASES_REPO}/tree/${src}`, 302);
       }
       const f = /^\/download\/([^/]+)\/([^/]+)$/.exec(path);
       if (f) return await file(env, ctx, f[1], f[2]);

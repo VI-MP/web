@@ -11,6 +11,7 @@ is the Cloudflare Worker `vimp-updates`, published with the site on every push t
 | `/release.json` | `{stable, beta}` for the website |
 | `/download`, `/download/beta` | the newest Windows installer |
 | `/download/<tag>/<file>` | one file of a release |
+| `/source/<tag>` | the source code of that version: the release's `VI-MP-<tag>-source.tar.gz` when it has one, else its tag on GitHub |
 | `/health` | where the files come from now, and whether the newest releases are signed |
 | `/admin` | the maintainer's panel, behind Cloudflare Access (secrets `ADMIN_AUD`, the Access application's audience, and `ADMIN_EMAIL`) |
 
@@ -24,8 +25,8 @@ Released launchers call these, so they only grow. Tests: `node --test updates/te
 - `github`: the releases of `RELEASES_REPO`. File addresses are GitHub's own. An optional `GITHUB_TOKEN` secret (a
   read-only token) gives the requests their own rate limit.
 - `r2`: a copy in the R2 bucket `vimp-releases`, given out from `/download/<tag>/<file>`. Every 15 minutes the Worker
-  copies the newest stable and beta from GitHub, and keeps the ones it had. To turn it on:
-  `npx wrangler r2 bucket create vimp-releases`, then uncomment `[[r2_buckets]]`.
+  copies the newest stable and beta from the source before it, and keeps the ones it had. It answers once a stable
+  release in it is signed. To download from the bucket instead of GitHub: `SOURCES = "r2,github"`, after that.
 
 - `forgejo`: the published releases of a private Forgejo, read with the secrets `FORGEJO_URL`, `FORGEJO_REPO`
   (`owner/name`) and `FORGEJO_TOKEN` (read-only, that repository only), set with `npx wrangler secret put <name>`. The
@@ -41,7 +42,9 @@ The launcher does not change, only `SOURCES`. In this order:
 1. Release a version whose launcher has the release key in `RELEASE_KEYS` (docs/UPDATES.md in VI-MP/VI-MP), and wait
    until players have it. A launcher without the key refuses files that are not on GitHub, and one from before this
    Worker asks only GitHub: for them GitHub keeps its last release, which has to be one with the key.
-2. Publish the releases in Forgejo with the same files as today, `SHA256SUMS.txt` and `SHA256SUMS.txt.sig` included.
+2. Publish the releases in Forgejo with the same files as today, `SHA256SUMS.txt` and `SHA256SUMS.txt.sig` included, plus
+   `VI-MP-<tag>-source.tar.gz`, the code of that version with its submodules: VI:MP is GPL, so whoever gets a download
+   gets its code too.
 3. Set the three secrets, then `SOURCES = "forgejo,r2"`. With the bucket on, `r2` keeps answering while Forgejo is down.
 4. Check `/health`: `files` says `updates.vimp.app` and both releases are `signed`.
 

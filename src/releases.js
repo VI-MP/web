@@ -15,6 +15,10 @@ export function pickAsset(rel) {
     size: a.size,
     url: a.browser_download_url,
     notes: rel.html_url,
+    // The GPL asks for the code of each version next to its download.
+    source: a.browser_download_url.startsWith("https://github.com/")
+      ? a.browser_download_url.replace(/\/releases\/download\/.*/, `/tree/${rel.tag_name}`)
+      : `https://updates.vimp.app/source/${rel.tag_name}`,
     date: rel.published_at,
   };
 }

@@ -185,6 +185,7 @@ function esc(t){var d=document.createElement("div");d.textContent=t;return d.inn
 ready.then(function(){return fetch("/release.json")}).then(function(r){return r.ok?r.json():null}).then(function(d){
   if(!d||!d.stable)return;info=d;var s=d.stable,n=document.getElementById("dlnote");
   var h="v"+esc(s.version)+" · "+mb(s.size)+" · "+esc(t("dl.windows"))+" · <a href=\""+esc(s.notes)+"\">"+esc(t("dl.new"))+"</a>";
+  if(s.source)h+=" · <a href=\""+esc(s.source)+"\">"+esc(t("dl.source"))+"</a>";
   if(d.beta)h+=" · <a href=\"/download/beta\" data-dl=\"beta\">"+esc(t("dl.beta",{version:d.beta.version}))+"</a>";
   n.innerHTML=h;
 }).catch(function(){});

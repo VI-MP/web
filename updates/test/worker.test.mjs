@@ -85,6 +85,24 @@ test("a beta older than the stable one is not offered", async () => {
   assert.equal((await (await get("/v1/latest/beta")).json()).tag_name, "v0.3.7");
 });
 
+test("the source code of a version", async () => {
+  const own = rel("v0.3.8", false);
+  own.assets.push({ name: "VI-MP-v0.3.8-source.tar.gz", size: 3, browser_download_url: `${GH}/v0.3.8/VI-MP-v0.3.8-source.tar.gz` });
+  const { get } = setup({ list: [own, rel("v0.3.7", false)] });
+  assert.equal((await get("/source/v0.3.8")).headers.get("location"), `${GH}/v0.3.8/VI-MP-v0.3.8-source.tar.gz`);
+  assert.equal((await get("/source/v0.3.7")).headers.get("location"), "https://github.com/VI-MP/VI-MP/tree/v0.3.7");
+  assert.equal((await get("/source/v9.9.9")).status, 404);
+  assert.equal((await (await get("/release.json")).json()).stable.source, "https://github.com/VI-MP/VI-MP/tree/v0.3.8");
+});
+
+test("a bucket whose stable release is not signed does not answer", async () => {
+  const files = bucket();
+  const old = rel("v0.3.8", false);
+  old.assets = old.assets.filter((a) => !a.name.endsWith(".sig"));
+  await mirror(setup({ list: [rel("v0.3.9-beta.1", true), old], files }).env);
+  assert.equal((await setup({ github: 403, files }).get("/v1/releases")).status, 503);
+});
+
 test("it redirects nowhere else", async () => {
   const { get } = setup({ list });
   for (const p of ["/download/v0.3.7/other.zip", "/download/v9.9.9/x.zip", "/download/v0.3.7/https:%2F%2Fevil.example", "/x"]) assert.equal((await get(p)).status, 404, p);
@@ -158,6 +176,7 @@ test("Forgejo: the same launcher addresses, and the files without an account", a
   const r = await (await get("/v1/latest/stable")).json();
   assert.equal(r.assets[0].browser_download_url, "https://updates.vimp.app/download/v0.3.7/VI-MP-v0.3.7-windows-x64.zip");
   assert.doesNotMatch(await (await get("/v1/releases")).text(), /git\.example|secret/);
+  assert.equal((await (await get("/release.json")).json()).stable.source, "https://updates.vimp.app/source/v0.3.7");
   const f = await get("/download/v0.3.7/VI-MP-v0.3.7-windows-x64.zip");
   assert.equal(await f.text(), "abc");
   assert.equal(asked.at(-1), "https://git.example/vimp/vimp/releases/download/v0.3.7/VI-MP-v0.3.7-windows-x64.zip");
