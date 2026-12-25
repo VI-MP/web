@@ -95,11 +95,12 @@ test("the source code of a version", async () => {
   assert.equal((await (await get("/release.json")).json()).stable.source, "https://github.com/VI-MP/VI-MP/tree/v0.3.8");
 });
 
-test("a bucket whose stable release is not signed does not answer", async () => {
+test("a bucket whose stable release is not signed is not a source", async () => {
   const files = bucket();
   const old = rel("v0.3.8", false);
   old.assets = old.assets.filter((a) => !a.name.endsWith(".sig"));
   await mirror(setup({ list: [rel("v0.3.9-beta.1", true), old], files }).env);
+  files.m.delete("latest.json");
   assert.equal((await setup({ github: 403, files }).get("/v1/releases")).status, 503);
 });
 
@@ -211,4 +212,16 @@ test("the panel is the maintainer's only", async () => {
   const r = await ask(as("app", "Me@example.com"));
   assert.equal(r.status, 200);
   assert.match(await r.text(), /v0\.3\.7/);
+});
+
+test("GitHub refuses a data centre that never asked before: the list the scheduled job left answers", async () => {
+  const files = bucket();
+  const old = rel("v0.3.8", false);
+  old.assets = old.assets.filter((a) => !a.name.endsWith(".sig"));
+  await mirror(setup({ list: [rel("v0.3.9-beta.1", true), old], files }).env);
+  const { get } = setup({ github: 403, files });
+  const r = await (await get("/v1/latest/stable")).json();
+  assert.equal(r.tag_name, "v0.3.8");
+  assert.equal(r.assets[0].browser_download_url, `${GH}/v0.3.8/VI-MP-v0.3.8-windows-x64.zip`, "not signed: still from GitHub");
+  assert.equal((await get("/v1/releases")).status, 200);
 });
