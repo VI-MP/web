@@ -52,7 +52,7 @@ a.card{display:block;color:inherit;transition:transform .15s,background .15s}a.c
 ol{list-style:none;counter-reset:s}li{counter-increment:s;display:flex;gap:20px;padding:16px 0;border-bottom:1px solid var(--line)}
 li:before{content:counter(s);font-family:var(--display);font-weight:900;font-style:italic;font-size:44px;line-height:.9;color:var(--flamingo);min-width:34px}
 code{font-family:Consolas,monospace;background:var(--night-3);padding:2px 8px;font-size:14px;color:var(--sun)}
-#srv .tbl{overflow-x:auto}#srv [hidden]{display:none}table{width:100%;border-collapse:collapse;background:var(--night-1)}
+.srv-count{margin:-12px 0 20px;font-weight:600;font-variant-numeric:tabular-nums}#srv .tbl{overflow-x:auto}#srv [hidden]{display:none}table{width:100%;border-collapse:collapse;background:var(--night-1)}
 th{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--mist-2);font-size:13px;text-align:left;padding:12px 16px;background:var(--night-2)}
 .find{display:block;width:100%;max-width:340px;margin-bottom:14px;padding:10px 14px;background:var(--night-1);border:1px solid var(--line);border-radius:0;color:var(--sand);font:inherit;font-size:16px}.find::placeholder{color:var(--mist-2)}
 .pager{display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--mist);font-size:15px}.pager span{margin-right:auto}.pager span,.pager button{white-space:nowrap}
@@ -128,6 +128,7 @@ td{padding:13px 16px;border-top:1px solid var(--line);font-family:var(--display)
 <li><div data-i18n-html="install.2">Open <b>VI-MP</b> from your desktop. The first time, a quick setup asks which build you play with, its folder and your player name.</div></li>
 <li><div data-i18n-html="install.3">Pick a server from the list or create your own with Host server, then press Connect: VI:MP starts the game for you. Full guide in the <a href="https://github.com/VI-MP/VI-MP#readme">README</a>; every file, the zip and older versions are on <a href="https://github.com/VI-MP/VI-MP/releases">GitHub Releases</a>.</div></li></ol></section>
 <section id="servidores"><div class="head"><h2 data-i18n="servers.h">Public servers</h2><div class="stripe"><i></i><i></i><i></i></div></div><p class="sub" data-i18n-html="servers.sub">Online right now. <b>Join</b> opens the server in VI:MP.</p>
+<p id="srv-count" class="srv-count" hidden></p>
 <div id="srv"><div class="empty" data-i18n="common.loading">Loading…</div></div>
 <div id="hint" role="status" data-i18n-html="servers.hint" hidden>VI:MP didn't open? <a href="/download" data-dl="stable">Install VI:MP</a> first (or open it once, if you use the zip), then press Join again.</div></section>
 <section id="resources"><div class="head"><h2 data-i18n="nav.resources">Resources</h2><div class="stripe"><i></i><i></i><i></i></div></div><p class="sub" data-i18n-html="res.sub">Scripts for your server, pages and themes for players. Install them from the launcher's <b>Resources</b> tab, or browse them on <a href="https://resources.vimp.app">resources.vimp.app</a>.</p>
@@ -207,6 +208,11 @@ document.addEventListener("click",function(e){
 })();
 ready.then(function(){return fetch("https://masterlist.vimp.app/servers")}).then(function(r){return r.json()}).then(function(d){
 var el=document.getElementById("srv"),l=d.servers||[];
+// The launcher's three numbers: servers, who plays on them, and how many people have VI:MP open (when the masterlist knows).
+var playing=l.reduce(function(n,s){return n+(+s.players||0)},0),cnt=document.getElementById("srv-count");
+cnt.textContent=[tn("count.servers",l.length),tn("count.playing",playing)].concat(d.online==null?[]:tn("count.online",Math.max(+d.online||0,playing))).join(" · ");
+if(d.online!=null)cnt.title=t("count.online.title");
+cnt.hidden=false;
 if(!l.length){el.innerHTML='<div class="empty">'+t("servers.none")+'</div>';return}
 // The whole list, PER servers at a time, in the masterlist's order (official first, then by players). The search box
 // looks through every page, by name or address.
