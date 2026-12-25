@@ -11,7 +11,8 @@ minutes later. An optional `GITHUB_TOKEN` secret on the Worker (a read-only toke
 repo) gives its requests their own limit.
 
 - Edit `public/index.html`. A push to `main` publishes it (`.github/workflows/deploy.yml`), in about a minute.
-- The public server list on the page comes live from [masterlist.vimp.app](https://github.com/VI-MP/masterlist).
+- The public server list on the page comes live from [masterlist.vimp.app](https://github.com/VI-MP/masterlist),
+  and so do the three numbers over it (servers, playing, online), the same ones the launcher shows.
 - Try it locally with `npx wrangler dev` (http://localhost:8787).
 
 The Discord, Fluxer and GitHub links also appear in the launcher's footer (`launcher/app.js` in the main repo): if an
