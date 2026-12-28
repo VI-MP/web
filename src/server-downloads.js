@@ -24,7 +24,14 @@ export function selectServerDownload(catalog, target) {
   return canonical;
 }
 
-export async function serverDownload(req, fetcher = fetch) {
+export const publicCatalogFetch = (url, options) => globalThis.fetch(url, options);
+
+// Prefer the account-local service binding, limited to the exact public stable route.
+export function stableCatalogFetch(env) {
+  return env.UPDATES ? (url, options) => env.UPDATES.fetch(new Request(url, options)) : publicCatalogFetch;
+}
+
+export async function serverDownload(req, fetcher = publicCatalogFetch) {
   const path = new URL(req.url).pathname;
   const target = path.startsWith(ROUTE) ? path.slice(ROUTE.length) : "";
   if (!Object.hasOwn(suffixes, target) && target !== "checksums" && target !== "signature")
@@ -32,9 +39,10 @@ export async function serverDownload(req, fetcher = fetch) {
   if (req.method !== "GET" && req.method !== "HEAD")
     return new Response("Method not allowed.", { status: 405, headers: { Allow: "GET, HEAD" } });
   try {
-    const r = await fetcher(ORIGIN + "/v1/latest/stable", { signal: AbortSignal.timeout(5000), redirect: "error" });
+    const r = await fetcher(ORIGIN + "/v1/latest/stable", { signal: AbortSignal.timeout(15000), redirect: "error" });
     const location = r.ok ? selectServerDownload(await r.json(), target) : null;
+    if (!location) console.warn("server download catalog unavailable:", r.status);
     if (location) return new Response(null, { status: 302, headers: { location, "cache-control": "no-store" } });
-  } catch { /* Fail closed; never redirect to an older or unsigned mirror. */ }
+  } catch (e) { console.warn("server download catalog request failed:", e?.name || "Error"); }
   return new Response("Official Stable server download is temporarily unavailable. Please try again shortly.", { status: 503, headers: { "cache-control": "no-store", "retry-after": "60" } });
 }

@@ -13,6 +13,10 @@ binding = "ASSETS"
 not_found_handling = "404-page"
 run_worker_first = ["/release.json", "/download", "/download/*", "/join/*", "/admin", "/admin/*"]
 
+[[services]]
+binding = "UPDATES"
+service = "vimp-updates"
+
 [vars]
 # Where the Windows downloads come from.
 RELEASES_REPO = "VI-MP/VI-MP"
