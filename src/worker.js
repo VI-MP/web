@@ -11,6 +11,7 @@
 
 import { fromGitHub, fromUpdates, usable } from "./releases.js";
 import { admin, count, scheduled } from "./metrics.js";
+import { serverDownloadPath, serverDownload } from "./server-downloads.js";
 
 const TTL = 300;
 // When GitHub does not answer (the API's limit for unauthenticated requests is per IP, and Cloudflare's IPs are
@@ -53,6 +54,7 @@ export default {
   },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
+    if (serverDownloadPath(url.pathname)) return serverDownload(req);
     // Any address: the page checks it, as the launcher checks a vimp:// link.
     if (url.pathname.startsWith("/join/")) {
       if (req.method === "GET") ctx.waitUntil(count(env, "join").catch((e) => console.log("metrics: " + e)));

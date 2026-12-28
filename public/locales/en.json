@@ -116,5 +116,12 @@
   "host.partner.label": "Official Hosting Partner",
   "host.partner.home": "Managed hosting with SentroHost",
   "host.partner.desc": "Host your private VI:MP server with SentroHost",
-  "host.partner.cta": "VISIT SENTROHOST"
+  "host.partner.cta": "VISIT SENTROHOST",
+  "nav.serverdownloads": "Server downloads",
+  "nav.serverdownloads.d": "Standalone Windows and Linux binaries",
+  "host.downloads.stable": "LATEST STABLE",
+  "host.downloads.intro": "Official standalone server packages. No launcher, game files or compilation required.",
+  "host.downloads.cta": "Download →",
+  "host.downloads.verify": "Verify the files:",
+  "host.downloads.signature": "Signature (.sig)"
 }
