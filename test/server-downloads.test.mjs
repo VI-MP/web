@@ -41,7 +41,15 @@ test('upstream failures and missing artifact give 503 and never redirect',async(
 });
 
 test("service binding calls the exact public stable catalogue with receiver intact", async()=>{
- const binding={fetch(req){assert.equal(this,binding);assert.equal(req.url,base+"/v1/latest/stable");assert.equal(req.method,"GET");return Response.json(catalog());}};
+ const binding={fetch(url,opts){assert.equal(this,binding);assert.equal(url,base+"/v1/latest/stable");assert.equal(opts.method,"GET");return Response.json(catalog());}};
  const response=await serverDownload(request("linux-x64"),stableCatalogFetch({UPDATES:binding}));
  assert.equal(response.status,302);assert.equal(response.headers.get("location"),base+"/download/"+tag+"/"+name);
+});
+
+test("complete published snapshot is used only if live lookup fails",async()=>{
+ const c=catalog([asset('VI-MP-server-v0.4.0-win64.zip'),asset(name),asset('VI-MP-server-v0.4.0-linux-arm64.tar.gz'),asset('SHA256SUMS.txt'),asset('SHA256SUMS.txt.sig')]);
+ const failed=await serverDownload(request('linux-x64'),async()=>new Response('bad',{status:503}),async()=>c);
+ assert.equal(failed.status,302);assert.equal(failed.headers.get('x-vimp-catalog-source'),'snapshot');assert.equal(failed.headers.get('x-vimp-catalog-status'),'http-503');
+ assert.equal((await serverDownload(request('linux-x64'),mock(c),()=>assert.fail('fallback used'))).headers.get('x-vimp-catalog-source'),'live');
+ assert.equal((await serverDownload(request('linux-x64'),async()=>new Response('bad',{status:503}),async()=>catalog())).status,503);
 });
