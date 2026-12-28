@@ -54,7 +54,10 @@ export default {
   },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
-    if (serverDownloadPath(url.pathname)) return serverDownload(req, stableCatalogFetch(env));
+    if (serverDownloadPath(url.pathname)) return serverDownload(req, stableCatalogFetch(env), async () => {
+      const saved = await env.ASSETS.fetch(new Request("https://vimp.app/data/server-download-catalog.json"));
+      return saved.ok ? saved.json() : null;
+    });
     // Any address: the page checks it, as the launcher checks a vimp:// link.
     if (url.pathname.startsWith("/join/")) {
       if (req.method === "GET") ctx.waitUntil(count(env, "join").catch((e) => console.log("metrics: " + e)));

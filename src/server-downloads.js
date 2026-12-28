@@ -24,25 +24,58 @@ export function selectServerDownload(catalog, target) {
   return canonical;
 }
 
-export const publicCatalogFetch = (url, options) => globalThis.fetch(url, options);
-
-// Prefer the account-local service binding, limited to the exact public stable route.
-export function stableCatalogFetch(env) {
-  return env.UPDATES ? (url, options) => env.UPDATES.fetch(new Request(url, options)) : publicCatalogFetch;
+// Call the public catalog using the runtime's actual global receiver. The service
+// binding is a direct request for this same public resource, not a proxy for callers.
+export async function publicCatalogFetch(url, options) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 12000);
+  try { return await globalThis.fetch(url, { ...options, signal: ctl.signal }); }
+  finally { clearTimeout(timer); }
 }
-
-export async function serverDownload(req, fetcher = publicCatalogFetch) {
+export function stableCatalogFetch(env) {
+  return async (url, options) => {
+    if (env.UPDATES) {
+      try {
+        const r = await env.UPDATES.fetch(url, { method: "GET", headers: { accept: "application/json" }, redirect: "manual" });
+        if (r.ok) return r;
+      } catch { /* Try the public endpoint. */ }
+    }
+    return publicCatalogFetch(url, options);
+  };
+}
+export const serverDownloadTargets = Object.freeze([...Object.keys(suffixes), "checksums", "signature"]);
+export function completeCatalog(catalog) {
+  return serverDownloadTargets.every(target => selectServerDownload(catalog, target));
+}
+function result(location, source, failure) {
+  const headers = { location, "cache-control": "no-store", "x-vimp-catalog-source": source };
+  if (failure) headers["x-vimp-catalog-status"] = failure;
+  return new Response(null, { status: 302, headers });
+}
+export async function serverDownload(req, fetcher = publicCatalogFetch, fallback) {
   const path = new URL(req.url).pathname;
   const target = path.startsWith(ROUTE) ? path.slice(ROUTE.length) : "";
-  if (!Object.hasOwn(suffixes, target) && target !== "checksums" && target !== "signature")
-    return new Response("Unknown server download.", { status: 404 });
+  if (!serverDownloadTargets.includes(target)) return new Response("Unknown server download.", { status: 404 });
   if (req.method !== "GET" && req.method !== "HEAD")
     return new Response("Method not allowed.", { status: 405, headers: { Allow: "GET, HEAD" } });
+  let failure = "unavailable";
   try {
-    const r = await fetcher(ORIGIN + "/v1/latest/stable", { signal: AbortSignal.timeout(15000), redirect: "error" });
-    const location = r.ok ? selectServerDownload(await r.json(), target) : null;
-    if (!location) console.warn("server download catalog unavailable:", r.status);
-    if (location) return new Response(null, { status: 302, headers: { location, "cache-control": "no-store" } });
-  } catch (e) { console.warn("server download catalog request failed:", e?.name || "Error"); }
-  return new Response("Official Stable server download is temporarily unavailable. Please try again shortly.", { status: 503, headers: { "cache-control": "no-store", "retry-after": "60" } });
+    const r = await fetcher(ORIGIN + "/v1/latest/stable", { method: "GET", headers: { accept: "application/json" }, redirect: "error" });
+    if (r.ok) {
+      const data = await r.json();
+      const location = selectServerDownload(data, target);
+      if (location) return result(location, "live");
+      // A malformed or partial catalogue is not eligible to publish a download.
+      failure = "invalid-catalog";
+    } else failure = "http-" + r.status;
+  } catch (e) { failure = e?.name === "TypeError" ? "request-type-error" : e?.name === "AbortError" ? "timeout" : "request-error"; }
+  // The build takes a complete, public, validated catalogue; use it only when
+  // the live lookup fails. It contains official immutable versioned artefacts.
+  if (fallback) {
+    try {
+      const saved = await fallback();
+      if (completeCatalog(saved)) return result(selectServerDownload(saved, target), "snapshot", failure);
+    } catch { /* Never substitute an unverified URL. */ }
+  }
+  return new Response("Official Stable server download is temporarily unavailable. Please try again shortly.", { status: 503, headers: { "cache-control": "no-store", "retry-after": "60", "x-vimp-catalog-status": failure } });
 }

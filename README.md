@@ -15,7 +15,7 @@ repo) gives its requests their own limit.
   and so do the three numbers over it (servers, playing, online), the same ones the launcher shows.
 - Try it locally with `npx wrangler dev` (http://localhost:8787).
 - Server binaries: `/host#server-downloads` links to `/download/server/{win64,linux-x64,linux-arm64,checksums,signature}`.
-  They resolve the official Stable catalogue at updates.vimp.app, validate exact canonical origin/tag/filename and digest format, and fail closed without GitHub fallback.
+  They resolve the official Stable catalogue at updates.vimp.app, validate exact canonical origin/tag/filename and digest format, and fall back only to the complete, validated official catalogue refreshed on each site deploy. No GitHub fallback.
   Run `node --test test/*.test.mjs`. Website deployments do not deploy the separate release worker; that requires explicit manual opt-in.
 
 The Discord, Fluxer and GitHub links also appear in the launcher's footer (`launcher/app.js` in the main repo): if an

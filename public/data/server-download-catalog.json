@@ -1,0 +1,37 @@
+{
+  "tag_name": "v0.4.0",
+  "prerelease": false,
+  "published_at": "2026-12-27T22:35:14.541Z",
+  "assets": [
+    {
+      "name": "VI-MP-server-v0.4.0-win64.zip",
+      "size": 3731970,
+      "digest": "sha256:8c17eb1adc3b84c37e8b7ecc0a5d7f3eca93bbc894a8424e80a09704e77a8fd9",
+      "browser_download_url": "https://updates.vimp.app/download/v0.4.0/VI-MP-server-v0.4.0-win64.zip"
+    },
+    {
+      "name": "VI-MP-server-v0.4.0-linux-x64.tar.gz",
+      "size": 4091101,
+      "digest": "sha256:0b096a06fd11656c0bc0a1acb1f9cd8dcf5864e20c5e062d13f47cdc4e4c57cd",
+      "browser_download_url": "https://updates.vimp.app/download/v0.4.0/VI-MP-server-v0.4.0-linux-x64.tar.gz"
+    },
+    {
+      "name": "VI-MP-server-v0.4.0-linux-arm64.tar.gz",
+      "size": 3953375,
+      "digest": "sha256:6bce050e16c80ee33d0272ef7d3d0c3862ada2244b4c60a84b8dfc1c0dfc9343",
+      "browser_download_url": "https://updates.vimp.app/download/v0.4.0/VI-MP-server-v0.4.0-linux-arm64.tar.gz"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "size": 41823,
+      "digest": "sha256:d57cad17dd8bac598fbb27d2555ffcbce17d85469d007e8e273b163283f67074",
+      "browser_download_url": "https://updates.vimp.app/download/v0.4.0/SHA256SUMS.txt"
+    },
+    {
+      "name": "SHA256SUMS.txt.sig",
+      "size": 128,
+      "digest": "sha256:57a99aea7e3417ab6622492f7fed032d36d736bc72a94a9aa87af2ae3649af2f",
+      "browser_download_url": "https://updates.vimp.app/download/v0.4.0/SHA256SUMS.txt.sig"
+    }
+  ]
+}
