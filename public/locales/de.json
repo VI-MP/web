@@ -129,5 +129,20 @@
   "hero.linux.x64": "Für Linux x64 herunterladen",
   "hero.linux.x64.preview": "Linux x64 · Vorschau",
   "hero.linux.arm64": "Für Linux ARM64 herunterladen",
-  "hero.linux.arm64.preview": "Linux ARM64 · Vorschau"
+  "hero.linux.arm64.preview": "Linux ARM64 · Vorschau",
+  "nav.config": "Konfigurationsreferenz",
+  "nav.config.d": "Server- und Client-Einstellungen nach Version",
+  "config.title": "Konfigurationsreferenz",
+  "config.lead": "Finde die Funktion jeder Einstellung, Standardwerte, Beispiele und Hinweise zum Neustart. Wähle die tatsächlich verwendete Version.",
+  "config.server": "Server",
+  "config.client": "Client",
+  "config.search": "Einstellungen suchen",
+  "config.release": "Version",
+  "config.file": "Datei",
+  "config.category": "Kategorie",
+  "config.status": "Status",
+  "config.all": "Alle",
+  "config.reset": "Filter zurücksetzen",
+  "config.notice": "Standardwerte sind versionsabhängig. Geplante Optionen sind nicht verfügbar; experimentelle Optionen können sich ändern. Keine Beispiele anderer Versionen übernehmen. Einträge und technische Beispiele sind auf Englisch.",
+  "config.json": "JSON-Referenz"
 }

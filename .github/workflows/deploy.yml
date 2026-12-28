@@ -56,6 +56,7 @@ jobs:
       # Refresh the immutable server catalogue as a fallback for live service outages.
       - run: set -o pipefail; curl -fsS --max-time 30 https://updates.vimp.app/v1/latest/stable | node tools/server-download-snapshot.mjs
         continue-on-error: true
+      - run: node tools/check-config-reference.mjs
       - run: node --test test/*.test.mjs
       # Test updates/ but deploy the independently managed release service only by explicit opt-in.
       - run: node --test updates/test/*.test.mjs

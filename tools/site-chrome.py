@@ -30,6 +30,7 @@ MENU = [
     ("host", "Host", [
         ("hostguide", "/host", "Host a server", "Ports, server.cfg and the public list"),
         ("serverdownloads", "/host#server-downloads", "Server downloads", "Standalone Windows and Linux binaries"),
+        ("config", "/config", "Configuration reference", "Server and client settings by release"),
         ("maps", "/maps", "Maps", "Custom maps and new models"),
     ]),
     ("develop", "Develop", [
@@ -49,6 +50,7 @@ LEGAL = ("VI:MP is an independent community project, not affiliated with Rocksta
 PAGES = {
     "public/index.html": None,
     "public/host.html": "hostguide",
+    "public/config.html": "config",
     "public/maps.html": "maps",
     "public/status.html": "status",
     "public/docs.html": "docs",

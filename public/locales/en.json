@@ -129,5 +129,20 @@
   "hero.linux.x64": "Download for Linux x64",
   "hero.linux.x64.preview": "Linux x64 · Preview",
   "hero.linux.arm64": "Download for Linux ARM64",
-  "hero.linux.arm64.preview": "Linux ARM64 · Preview"
+  "hero.linux.arm64.preview": "Linux ARM64 · Preview",
+  "nav.config": "Configuration reference",
+  "nav.config.d": "Server and client settings by release",
+  "config.title": "Configuration reference",
+  "config.lead": "Find what each setting does, its default, an example, and when a restart is required. Choose the release you actually run.",
+  "config.server": "Server",
+  "config.client": "Client",
+  "config.search": "Search settings",
+  "config.release": "Release",
+  "config.file": "File",
+  "config.category": "Category",
+  "config.status": "Status",
+  "config.all": "All",
+  "config.reset": "Reset filters",
+  "config.notice": "Defaults are release-specific. Planned options are not available; experimental settings may change. Do not paste examples for a different release. Entries and technical examples are in English.",
+  "config.json": "JSON reference"
 }

@@ -129,5 +129,20 @@
   "hero.linux.x64": "Descargar para Linux x64",
   "hero.linux.x64.preview": "Linux x64 · Preview",
   "hero.linux.arm64": "Descargar para Linux ARM64",
-  "hero.linux.arm64.preview": "Linux ARM64 · Preview"
+  "hero.linux.arm64.preview": "Linux ARM64 · Preview",
+  "nav.config": "Configuración",
+  "nav.config.d": "Ajustes del servidor y cliente por versión",
+  "config.title": "Referencia de configuración",
+  "config.lead": "Consulta qué hace cada ajuste, su valor predeterminado, un ejemplo y cuándo es necesario reiniciar. Elige la versión que realmente utilizas.",
+  "config.server": "Servidor",
+  "config.client": "Cliente",
+  "config.search": "Buscar ajustes",
+  "config.release": "Versión",
+  "config.file": "Archivo",
+  "config.category": "Categoría",
+  "config.status": "Estado",
+  "config.all": "Todos",
+  "config.reset": "Restablecer filtros",
+  "config.notice": "Los valores predeterminados dependen de la versión. Las opciones planificadas aún no están disponibles; las experimentales pueden cambiar. No copies ejemplos de otra versión. Los ajustes y ejemplos técnicos están en inglés.",
+  "config.json": "Referencia JSON"
 }

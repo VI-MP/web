@@ -158,3 +158,37 @@ Access set up `/admin` is a 404 for everyone. To set it up, once:
    `CF_ANALYTICS_TOKEN` and `CF_ZONE_ID` (the zone's id).
 
 These are secrets, set in Cloudflare and never in this repo (a `[vars]` entry would be overwritten by each deploy).
+
+### Configuration reference
+
+`/config` is the searchable, versioned reference for public `server.cfg` and
+`vimp.ini` settings. It is linked from the existing hosting guide, including
+its server.cfg step after automatic regeneration, and the Host menu. The data
+lives in `public/data/config-reference.json`, not in the Worker or an upstream
+private-source URL.
+
+For each release, maintainers must audit the released parsers, defaults,
+examples and documentation in the authorized source checkout, generate a
+versioned catalog and hand off **only** its reviewed public projection. Include
+the release version/channel and the fixed public fields documented by
+`public/config.js`; omit private source paths/commits, credentials, machine
+details, internal diagnostics and automatically managed settings. Keep old
+release snapshots rather than rewriting their defaults. Clearly mark planned
+or experimental entries. Do not retrieve private source from the website's
+deployment workflow, expose credentials in its repository, or regenerate
+historical defaults from current development code.
+
+Before submitting changes:
+```sh
+node tools/check-config-reference.mjs
+node --test test/*.test.mjs
+python3 tools/site-chrome.py --check
+node tools/i18n-check.mjs
+CHROME_BIN="/path/to/chrome" node test/config-reference.browser.mjs
+```
+
+The browser smoke uses an isolated, ephemeral local profile and server, never
+the live site or the user's browser. The clipboard test checks the exact copy
+argument and denial handling with a virtual clipboard. The deploy gate checks
+the public schema; source-backed accuracy is a release-maintainer review, not
+something inferred by the website.

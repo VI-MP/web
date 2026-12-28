@@ -112,6 +112,7 @@ td{padding:13px 16px;border-top:1px solid var(--line);font-family:var(--display)
 .server-download:hover,.server-download:focus-visible{background:var(--night-3);text-decoration:none;outline:2px solid var(--aqua);outline-offset:2px}
 .server-download strong{font:800 23px var(--display);text-transform:uppercase}.server-download span{font-size:14px;color:var(--mist)}.server-download b{margin-top:8px;font:700 16px var(--display);text-transform:uppercase;color:var(--aqua)}
 .server-downloads .server-downloads-note{margin:14px 0 0;font-size:14px;overflow-wrap:anywhere}
+.config-guide-cta{background:var(--night-2);border-left:4px solid var(--aqua);padding:14px 18px}.config-guide-cta a{font-weight:700;display:block}.config-guide-cta span{color:var(--mist);font-size:15px}
 </style></head><body>
 <!-- site-head: tools/site-chrome.py writes this; edit it there. -->
 <header class="site-head"><div class="in">
@@ -127,6 +128,7 @@ td{padding:13px 16px;border-top:1px solid var(--line);font-family:var(--display)
 <div class="dd cur"><button type="button" aria-expanded="false"><span data-i18n="nav.host">Host</span></button><div class="menu">
 <a href="/host" aria-current="page"><span data-i18n="nav.hostguide">Host a server</span><small data-i18n="nav.hostguide.d">Ports, server.cfg and the public list</small></a>
 <a href="/host#server-downloads"><span data-i18n="nav.serverdownloads">Server downloads</span><small data-i18n="nav.serverdownloads.d">Standalone Windows and Linux binaries</small></a>
+<a href="/config"><span data-i18n="nav.config">Configuration reference</span><small data-i18n="nav.config.d">Server and client settings by release</small></a>
 <a href="/maps"><span data-i18n="nav.maps">Maps</span><small data-i18n="nav.maps.d">Custom maps and new models</small></a>
 </div></div>
 <div class="dd"><button type="button" aria-expanded="false"><span data-i18n="nav.develop">Develop</span></button><div class="menu">
@@ -142,7 +144,7 @@ td{padding:13px 16px;border-top:1px solid var(--line);font-family:var(--display)
 <!-- /site-head -->
 <div class="wrap">
 <header class="pagehead"><h1>Host your own server</h1><div class="stripe" style="width:120px;margin-top:18px"><i></i><i></i><i></i></div>
-<p class="lead">From the first start to everyone's Public tab. The server needs no game: a spare PC or a VPS will do. Every setting is in <a href="https://github.com/VI-MP/VI-MP/blob/develop/packaging/server.cfg.example">server.cfg.example</a>; this page is the path through them.</p>
+<p class="lead">From the first start to everyone's Public tab. The server needs no game: a spare PC or a VPS will do. See the <a href="/config">configuration reference</a> for release-specific server and client settings; this page is the path through hosting.</p>
 <section class="server-downloads" id="server-downloads" data-site-i18n aria-labelledby="server-downloads-title">
   <div class="server-downloads-heading">
     <h2 id="server-downloads-title" data-i18n="nav.serverdownloads">Server downloads</h2>
@@ -234,7 +236,7 @@ game then gets them over the game connection, which is slower) and the server ne
 </ol>
 <p>A different port works the same way: <code>endpoint_add_udp "0.0.0.0:30120"</code> (and <code>endpoint_add_tcp</code> with the same
 number), and players add <code>:30120</code> to the address.</p>
-<h2 id="3-servercfg">3. server.cfg</h2>
+<h2 id="3-servercfg">3. server.cfg</h2><p class="config-guide-cta"><a href="/config?scope=server.cfg">Browse the configuration reference →</a> <span>Search settings, exact release defaults, examples and restart requirements.</span></p>
 <p>Same syntax as FiveM's: <code>set</code>/<code>setr</code>/<code>sets</code>, <code>ensure</code>/<code>start</code>, <code>exec</code>, <code>sv_hostname</code>, <code>sv_maxclients</code>,
 <code>sv_password</code>, <code>endpoint_add_udp</code>/<code>endpoint_add_tcp</code>. A good start:</p>
 <pre><code>endpoint_add_udp &quot;0.0.0.0:7788&quot;
@@ -253,8 +255,7 @@ ensure playerblips
 ensure admin
 </code></pre>
 <p>The settings most servers touch (all of them, with defaults, are in
-<a href="https://github.com/bcortezf/VI-MP/blob/develop/packaging/server.cfg.example">server.cfg.example</a> and the README's
-<a href="https://github.com/bcortezf/VI-MP/blob/develop/README.md#servercfg">convar table</a>):</p>
+<a href="/config?scope=server.cfg">server configuration reference</a>):</p>
 <table>
 <thead>
 <tr>
@@ -498,7 +499,7 @@ cargo build --release --locked -p vimp-server
 </div><!-- site-foot: tools/site-chrome.py writes this; edit it there. -->
 <footer class="site-foot"><div class="in"><div class="stripe"><i></i><i></i><i></i></div><div class="cols">
 <div><b data-i18n="nav.play">Play</b><a href="/#instalar" data-i18n="nav.install">Install</a><a href="/#servidores" data-i18n="nav.servers">Servers</a><a href="https://resources.vimp.app" data-i18n="nav.resources">Resources</a></div>
-<div><b data-i18n="nav.host">Host</b><a href="/host" data-i18n="nav.hostguide">Host a server</a><a href="/host#server-downloads" data-i18n="nav.serverdownloads">Server downloads</a><a href="/maps" data-i18n="nav.maps">Maps</a><a href="https://cloud.vimp.app">Cloud</a></div>
+<div><b data-i18n="nav.host">Host</b><a href="/host" data-i18n="nav.hostguide">Host a server</a><a href="/host#server-downloads" data-i18n="nav.serverdownloads">Server downloads</a><a href="/config" data-i18n="nav.config">Configuration reference</a><a href="/maps" data-i18n="nav.maps">Maps</a><a href="https://cloud.vimp.app">Cloud</a></div>
 <div><b data-i18n="nav.develop">Develop</b><a href="/docs" data-i18n="nav.docs">Docs</a><a href="/natives" data-i18n="nav.natives">Natives</a><a href="/status" data-i18n="nav.status">Sync status</a><a href="https://github.com/VI-MP/VI-MP">GitHub</a></div>
 <div><b data-i18n="nav.community">Community</b><a href="https://discord.gg/PAAVfqVw6M">Discord</a><a href="https://fluxer.gg/d1mOVKb1">Fluxer</a></div>
 </div><p class="legal" data-i18n="footer">VI:MP is an independent community project, not affiliated with Rockstar Games or Take-Two. Grand Theft Auto is a trademark of its owners. Barlow and Mr Dafoe fonts under SIL OFL 1.1.</p></div></footer>

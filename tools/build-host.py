@@ -50,6 +50,26 @@ def slug(title):
     return re.sub(r"[^\w\- ]", "", t).strip().replace(" ", "-")
 
 
+CONFIG_CTA = ('<p class="config-guide-cta"><a href="/config?scope=server.cfg">Browse the configuration reference →</a>'
+              ' <span>Search settings, exact release defaults, examples and restart requirements.</span></p>')
+
+
+def with_config_reference(guide_html):
+    """Keep the live reference in the hosting guide after every generated rebuild."""
+    if PAGE_NAME != "host.html":
+        return guide_html
+    # The existing heading is generated from "3. server.cfg"; don't affect other pages.
+    marker = '<h2 id="3-servercfg">3. server.cfg</h2>'
+    if marker in guide_html:
+        guide_html = guide_html.replace(marker, marker + CONFIG_CTA, 1)
+    # The previous source links point at frozen public code. Keep the guide's text,
+    # but route these two specific configuration references to the release catalog.
+    guide_html = re.sub(
+        r'href="https://github\.com/(?:VI-MP|bcortezf)/VI-MP/blob/[^"]+/(?:packaging/server\.cfg\.example|README\.md#servercfg)"',
+        'href="/config?scope=server.cfg"', guide_html, flags=re.I)
+    return guide_html
+
+
 def build(md, page):
     # The title, the intro and the guide's own contents list are left out: the page has its own.
     at = md.find("\n## ")
@@ -62,6 +82,7 @@ def build(md, page):
     body = body.replace("(https://vimp.app/#", "(/#")
     html = markdown.markdown(body, extensions=["tables", "fenced_code", "toc"])
     html = re.sub(r'<h2 id="[^"]*">(.*?)</h2>', lambda m: f'<h2 id="{slug(m.group(1))}">{m.group(1)}</h2>', html)
+    html = with_config_reference(html)
     toc = "".join(f'<a href="#{i}">{re.sub(r"<[^>]+>", "", t)}</a>' for i, t in re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', html))
     if not toc:
         raise SystemExit("no sections in the guide")
