@@ -7,6 +7,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      deploy_updates:
+        description: "Also deploy updates.vimp.app (only with an intentionally reconciled release-service configuration)"
+        type: boolean
+        default: false
   schedule:
     - cron: "17 */4 * * *"
 concurrency: deploy
@@ -49,7 +54,8 @@ jobs:
       - run: node tools/release-snapshot.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
-      # updates.vimp.app (updates/): its tests now, its deploy after the site's, which does not need it to go out.
+      - run: node --test test/*.test.mjs
+      # Test updates/ but deploy the independently managed release service only by explicit opt-in.
       - run: node --test updates/test/*.test.mjs
       # wrangler 4: the action's default (3.90) drops [assets] run_worker_first, which sends /download and
       # /release.json to the Worker. It works today only because no static file has those names; resources.vimp.app,
@@ -61,7 +67,7 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - uses: cloudflare/wrangler-action@v3
-        if: env.CLOUDFLARE_API_TOKEN != ''
+        if: env.CLOUDFLARE_API_TOKEN != '' && github.event_name == 'workflow_dispatch' && inputs.deploy_updates
         with:
           wranglerVersion: "4.173.1"
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

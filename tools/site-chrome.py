@@ -28,6 +28,7 @@ MENU = [
     ]),
     ("host", "Host", [
         ("hostguide", "/host", "Host a server", "Ports, server.cfg and the public list"),
+        ("serverdownloads", "/host#server-downloads", "Server downloads", "Standalone Windows and Linux binaries"),
         ("maps", "/maps", "Maps", "Custom maps and new models"),
     ]),
     ("develop", "Develop", [
