@@ -415,6 +415,7 @@ a{color:var(--aqua);text-decoration:none}a:hover{text-decoration:underline}
 <a href="/status"><span data-i18n="nav.status">Sync status</span><small data-i18n="nav.status.d">What already works between players</small></a>
 <a href="https://github.com/VI-MP/VI-MP"><span>GitHub</span><small data-i18n="nav.github.d">Source code, issues and releases</small></a>
 </div></div>
+<a class="top" href="https://cloud.vimp.app">Cloud</a>
 <a class="top" href="/#comunidad" data-i18n="nav.community">Community</a></div>
 <select class="lang" id="lang" aria-label="Language" data-i18n-aria-label="nav.language" hidden></select>
 </nav></div></header>
@@ -519,7 +520,7 @@ a{color:var(--aqua);text-decoration:none}a:hover{text-decoration:underline}
 <!-- site-foot: tools/site-chrome.py writes this; edit it there. -->
 <footer class="site-foot"><div class="in"><div class="stripe"><i></i><i></i><i></i></div><div class="cols">
 <div><b data-i18n="nav.play">Play</b><a href="/#instalar" data-i18n="nav.install">Install</a><a href="/#servidores" data-i18n="nav.servers">Servers</a><a href="https://resources.vimp.app" data-i18n="nav.resources">Resources</a></div>
-<div><b data-i18n="nav.host">Host</b><a href="/host" data-i18n="nav.hostguide">Host a server</a><a href="/host#server-downloads" data-i18n="nav.serverdownloads">Server downloads</a><a href="/maps" data-i18n="nav.maps">Maps</a></div>
+<div><b data-i18n="nav.host">Host</b><a href="/host" data-i18n="nav.hostguide">Host a server</a><a href="/host#server-downloads" data-i18n="nav.serverdownloads">Server downloads</a><a href="/maps" data-i18n="nav.maps">Maps</a><a href="https://cloud.vimp.app">Cloud</a></div>
 <div><b data-i18n="nav.develop">Develop</b><a href="/docs" data-i18n="nav.docs">Docs</a><a href="/natives" data-i18n="nav.natives">Natives</a><a href="/status" data-i18n="nav.status">Sync status</a><a href="https://github.com/VI-MP/VI-MP">GitHub</a></div>
 <div><b data-i18n="nav.community">Community</b><a href="https://discord.gg/PAAVfqVw6M">Discord</a><a href="https://fluxer.gg/d1mOVKb1">Fluxer</a></div>
 </div><p class="legal" data-i18n="footer">VI:MP is an independent community project, not affiliated with Rockstar Games or Take-Two. Grand Theft Auto is a trademark of its owners. Barlow and Mr Dafoe fonts under SIL OFL 1.1.</p></div></footer>

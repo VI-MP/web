@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The header and footer every page of vimp.app shares: the logo, the menu (Play, Host, Develop, Community), the
+"""The header and footer every page of vimp.app shares: the logo, the menu (Play, Host, Develop, Cloud, Community), the
 language selector and the footer's columns. Their HTML lives here, once, and this script writes it into every page
 between <!-- site-head --> ... <!-- /site-head --> and <!-- site-foot --> ... <!-- /site-foot -->. Their look is
 public/site.css and their behaviour public/site.js.
@@ -8,6 +8,7 @@ public/site.css and their behaviour public/site.js.
     python3 tools/site-chrome.py --check    # exit 1 if a page is not up to date
     python3 tools/site-chrome.py --print resources --base https://vimp.app
                                             # the header and footer for resources.vimp.app, to paste there
+                                            # (the same with "cloud" for cloud.vimp.app)
 
 To add a page to the menu: add it to MENU (its texts to public/locales/*.json, nav.<key> and nav.<key>.d), and the
 page itself to PAGES with the key the menu marks as current on it.
@@ -38,6 +39,8 @@ MENU = [
         ("github", "https://github.com/VI-MP/VI-MP", "GitHub", "Source code, issues and releases"),
     ]),
 ]
+# VI:MP Cloud, a site of its own: a link in the menu, and in the footer under Host. A name: the same in every language.
+CLOUD = ("Cloud", "https://cloud.vimp.app")
 COMMUNITY = [("Discord", "https://discord.gg/PAAVfqVw6M"), ("Fluxer", "https://fluxer.gg/d1mOVKb1")]
 LEGAL = ("VI:MP is an independent community project, not affiliated with Rockstar Games or Take-Two. Grand Theft Auto "
          "is a trademark of its owners. Barlow and Mr Dafoe fonts under SIL OFL 1.1.")
@@ -80,6 +83,8 @@ def head(active=None, base=""):
             mark = ' aria-current="page"' if k == active else ""
             out.append(f'<a href="{e(url(href, base))}"{mark}><span{i18n(k)}>{e(lab)}</span><small data-i18n="nav.{k}.d">{e(d)}</small></a>')
         out.append('</div></div>')
+    mark = ' aria-current="page"' if active == "cloud" else ""
+    out.append(f'<a class="top" href="{CLOUD[1]}"{mark}>{CLOUD[0]}</a>')
     out.append(f'<a class="top" href="{url("/#comunidad", base)}" data-i18n="nav.community">Community</a></div>')
     out.append('<select class="lang" id="lang" aria-label="Language" data-i18n-aria-label="nav.language" hidden></select>')
     out.append('</nav></div></header>')
@@ -92,6 +97,8 @@ def foot(base=""):
            '<footer class="site-foot"><div class="in"><div class="stripe"><i></i><i></i><i></i></div><div class="cols">']
     for g, label, items in MENU:
         links = "".join(f'<a href="{e(url(href, base))}"{i18n(k)}>{e(lab)}</a>' for k, href, lab, _ in items)
+        if g == "host":
+            links += f'<a href="{CLOUD[1]}">{CLOUD[0]}</a>'
         out.append(f'<div><b data-i18n="nav.{g}">{label}</b>{links}</div>')
     links = "".join(f'<a href="{h}">{n}</a>' for n, h in COMMUNITY)
     out.append(f'<div><b data-i18n="nav.community">Community</b>{links}</div>')
