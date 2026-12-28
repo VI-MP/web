@@ -22,6 +22,12 @@
       "browser_download_url": "https://updates.vimp.app/download/v0.4.0/VI-MP-server-v0.4.0-linux-arm64.tar.gz"
     },
     {
+      "name": "VI-MP-Launcher-v0.4.0-macos-universal-preview.zip",
+      "size": 1482929,
+      "digest": "sha256:ab0ddf810a1bb94dacffc2a37c69404285ede32a4c1046844bdb152dc8aaae7c",
+      "browser_download_url": "https://updates.vimp.app/download/v0.4.0/VI-MP-Launcher-v0.4.0-macos-universal-preview.zip"
+    },
+    {
       "name": "SHA256SUMS.txt",
       "size": 41823,
       "digest": "sha256:d57cad17dd8bac598fbb27d2555ffcbce17d85469d007e8e273b163283f67074",

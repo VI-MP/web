@@ -123,5 +123,11 @@
   "host.downloads.intro": "Offizielle Serverpakete. Kein Launcher, keine Spieldateien und keine Kompilierung nötig.",
   "host.downloads.cta": "Herunterladen →",
   "host.downloads.verify": "Dateien prüfen:",
-  "host.downloads.signature": "Signatur (.sig)"
+  "host.downloads.signature": "Signatur (.sig)",
+  "hero.macos": "Für macOS herunterladen",
+  "hero.macos.preview": "macOS · Vorschau",
+  "hero.linux.x64": "Für Linux x64 herunterladen",
+  "hero.linux.x64.preview": "Linux x64 · Vorschau",
+  "hero.linux.arm64": "Für Linux ARM64 herunterladen",
+  "hero.linux.arm64.preview": "Linux ARM64 · Vorschau"
 }

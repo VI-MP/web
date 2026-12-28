@@ -11,7 +11,7 @@
 
 import { fromGitHub, fromUpdates, usable } from "./releases.js";
 import { admin, count, scheduled } from "./metrics.js";
-import { serverDownloadPath, serverDownload, stableCatalogFetch } from "./server-downloads.js";
+import { serverDownloadPath, serverDownload, stableCatalogFetch, platformOptions } from "./server-downloads.js";
 
 const TTL = 300;
 // When GitHub does not answer (the API's limit for unauthenticated requests is per IP, and Cloudflare's IPs are
@@ -54,10 +54,12 @@ export default {
   },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
-    if (serverDownloadPath(url.pathname)) return serverDownload(req, stableCatalogFetch(env), async () => {
+    const savedCatalog = async () => {
       const saved = await env.ASSETS.fetch(new Request("https://vimp.app/data/server-download-catalog.json"));
       return saved.ok ? saved.json() : null;
-    });
+    };
+    if (serverDownloadPath(url.pathname)) return serverDownload(req, stableCatalogFetch(env), savedCatalog);
+    if (url.pathname === "/download/platforms.json") return platformOptions(req, stableCatalogFetch(env), savedCatalog);
     // Any address: the page checks it, as the launcher checks a vimp:// link.
     if (url.pathname.startsWith("/join/")) {
       if (req.method === "GET") ctx.waitUntil(count(env, "join").catch((e) => console.log("metrics: " + e)));

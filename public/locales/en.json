@@ -123,5 +123,11 @@
   "host.downloads.intro": "Official standalone server packages. No launcher, game files or compilation required.",
   "host.downloads.cta": "Download →",
   "host.downloads.verify": "Verify the files:",
-  "host.downloads.signature": "Signature (.sig)"
+  "host.downloads.signature": "Signature (.sig)",
+  "hero.macos": "Download for macOS",
+  "hero.macos.preview": "macOS · Preview",
+  "hero.linux.x64": "Download for Linux x64",
+  "hero.linux.x64.preview": "Linux x64 · Preview",
+  "hero.linux.arm64": "Download for Linux ARM64",
+  "hero.linux.arm64.preview": "Linux ARM64 · Preview"
 }

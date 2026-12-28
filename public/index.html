@@ -29,6 +29,7 @@ a{color:var(--aqua);text-decoration:none}a:hover{text-decoration:underline}
 .btns{margin-top:30px;display:flex;gap:16px;flex-wrap:wrap;position:relative}
 .btn{font-family:var(--display);font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:17px;padding:14px 38px 14px 26px;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}
 .btn:hover{text-decoration:none;filter:brightness(1.1)}
+.hero-platforms [hidden]{display:none!important}.hero-platforms{gap:12px;align-items:center}.hero-platforms .btn:focus-visible,.hero-link:focus-visible{outline:2px solid var(--aqua);outline-offset:4px}.hero-links{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:18px;color:var(--mist-2);position:relative}.hero-link{color:var(--aqua);font:700 17px var(--display);letter-spacing:.07em;text-transform:uppercase}.hero-platform-meta{position:relative;color:var(--mist);font-size:14px;margin-top:4px}.hero-platform-meta[hidden]{display:none}@media(max-width:420px){.hero-platforms .btn{padding:13px 31px 13px 20px;font-size:15px}.hero-platforms{gap:10px}}
 .dlnote{margin-top:14px;color:var(--mist-2);font-size:15px;position:relative;min-height:1.6em}.dlnote a{color:var(--mist)}.dlnote a:hover{color:var(--sand)}
 dialog{margin:auto;width:min(620px,calc(100vw - 28px));max-height:calc(100vh - 28px);background:var(--night-1);color:var(--sand);border:0;border-top:4px solid var(--flamingo);padding:30px 32px 26px;clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%)}
 dialog::backdrop{background:rgba(11,9,20,.82);backdrop-filter:blur(3px)}
@@ -121,8 +122,13 @@ td{padding:13px 16px;border-top:1px solid var(--line);font-family:var(--display)
 <div class="wrap">
 <header class="hero"><div class="disc"></div><h1 class="vimp" aria-label="VI:MP, multiplayer for GTA VI"><span class="vi sun">VI</span><span class="dp"><i></i><i></i></span><span>MP</span></h1><span class="sig">multiplayer</span>
 <p class="lead" data-i18n="hero.lead">A community multiplayer for GTA VI. Dedicated servers, Lua resources with the FiveM model and a launcher that updates itself.</p>
-<div class="btns"><a class="btn b1" href="/download" data-dl="stable" data-i18n="hero.download">Download for Windows</a><a class="btn b2" href="https://discord.gg/PAAVfqVw6M" data-i18n="hero.discord">Join the Discord</a></div>
-<p class="dlnote" id="dlnote" data-i18n="hero.dlnote">Windows 10/11, 64-bit. Installer, no admin rights needed.</p></header>
+<div class="btns hero-platforms"><a class="btn b1" href="/download" data-dl="stable" data-i18n="hero.download">Download for Windows</a>
+<a class="btn b2" id="dl-macos" data-i18n="hero.macos.preview" hidden>macOS · Preview</a>
+<a class="btn b2" id="dl-linux-x64" data-i18n="hero.linux.x64" hidden>Linux x64</a>
+<a class="btn b2" id="dl-linux-arm64" data-i18n="hero.linux.arm64" hidden>Linux ARM64</a></div>
+<p class="dlnote" id="dlnote" data-i18n="hero.dlnote">Windows 10/11, 64-bit. Installer, no admin rights needed.</p>
+<div class="hero-platform-meta" id="platform-meta" hidden></div>
+<div class="hero-links"><a class="hero-link" href="/host#server-downloads" data-i18n="nav.serverdownloads">Server downloads</a><span aria-hidden="true">·</span><a class="hero-link" href="https://discord.gg/PAAVfqVw6M" data-i18n="hero.discord">Join the Discord</a></div></header>
 <section style="padding-top:0"><div class="grid"><div class="card"><h3 data-i18n="card.play">Play with friends</h3><p data-i18n-html="card.play.p">Join a public server, or a friend's by IP with <b>Direct connect</b>. <a href="/status">What works today →</a></p></div><div class="card"><h3 data-i18n="card.servers">Your own server</h3><p data-i18n-html="card.servers.p">Start one from the launcher with <b>Host server</b>, for your friends or for everyone. <a href="#host">How →</a></p></div><div class="card"><h3 data-i18n="card.lua">Make resources</h3><p data-i18n-html="card.lua.p">Lua scripts in FiveM's model: events, exports and fxmanifest, on the GTA VI natives. <a href="/docs">Docs →</a> · <a href="/natives">Natives →</a></p></div></div></section>
 <section id="instalar"><div class="head"><h2 data-i18n="install.h">How to install</h2><div class="stripe"><i></i><i></i><i></i></div></div><p class="sub" data-i18n="install.sub">VI:MP is made for game version 1.0.2.1 (Xbox Series). GTA VI has no official PC version yet, and VI:MP neither provides the game nor helps to get it.</p>
 <ol><li><div data-i18n-html="install.1"><a href="/download" data-dl="stable">Download the installer</a> and run it. If Windows says it protected your PC, click <b>More info</b> and then <b>Run anyway</b>: VI:MP is not code-signed yet.</div></li>
@@ -191,6 +197,17 @@ ready.then(function(){return fetch("/release.json")}).then(function(r){return r.
   if(s.source)h+=" · <a href=\""+esc(s.source)+"\">"+esc(t("dl.source"))+"</a>";
   if(d.beta)h+=" · <a href=\"/download/beta\" data-dl=\"beta\">"+esc(t("dl.beta",{version:d.beta.version}))+"</a>";
   n.innerHTML=h;
+}).catch(function(){});
+// The catalogue contains only official platform assets. Linux servers do not enable a Linux client button.
+ready.then(function(){return fetch("/download/platforms.json")}).then(function(r){return r.ok?r.json():null}).then(function(d){
+  if(!d||!d.platforms)return;
+  var m=document.getElementById("platform-meta"), labels=[];
+  [["macos","hero.macos","hero.macos.preview"],["linux-x64","hero.linux.x64","hero.linux.x64.preview"],["linux-arm64","hero.linux.arm64","hero.linux.arm64.preview"]].forEach(function(item){
+    var a=d.platforms[item[0]], link=document.getElementById("dl-"+item[0]); if(!a||!link)return;
+    var label=t(a.preview?item[2]:item[1]); link.href=a.url;link.textContent=label;link.hidden=false;
+    labels.push(label+" · "+a.version+" · "+mb(a.size));
+  });
+  if(labels.length){m.textContent=labels.join("  /  ");m.hidden=false;}
 }).catch(function(){});
 // The steps in the download dialog: dlg.<kind>.<n> (title) and dlg.<kind>.<n>.p (with {file}).
 var STEPS={installer:["installer.1","installer.2","installer.3"],zip:["zip.1","zip.2"],common:["common.1","common.2"]};
