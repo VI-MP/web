@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Builds public/status.html (vimp.app/status) from the main repo's docs/SYNC-STATUS.md.
+"""Builds public/status.html (vimp.app/status) from data/SYNC-STATUS.md.
+
+data/SYNC-STATUS.md is a copy of docs/SYNC-STATUS.md in the main repo's develop, which is private: copy it here to
+move the page.
 
 The page's own parts (head, nav, title, footer) stay as they are in public/status.html; the summary
 (<div class="sum">) and the areas (<main class="doc status">) are rewritten. The deploy runs this, so the page
-follows the list in the main repo's develop: a pull request there that moves a situation moves the page. Status
+follows data/SYNC-STATUS.md. Status
 (.github/workflows/status.yml) builds it every five minutes and deploys when it differs from what vimp.app serves.
 
     pip install markdown
-    python3 tools/build-status.py                         # SYNC-STATUS.md from GitHub (GUIDE_REPO, GUIDE_REF)
+    python3 tools/build-status.py                         # data/SYNC-STATUS.md
     python3 tools/build-status.py path/to/SYNC-STATUS.md  # a local copy
 
 Each row also lists the pull requests of the main repo that move it: open ones as "in progress", merged ones with the
@@ -23,33 +26,30 @@ import json
 import os
 import re
 import sys
-import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 
 import markdown
 
 REPO = os.environ.get("GUIDE_REPO", "VI-MP/VI-MP")
-REF = os.environ.get("GUIDE_REF", "develop")
 PAGE = os.path.join(os.path.dirname(__file__), "..", "public", "status.html")
-PATH = "docs/SYNC-STATUS.md"
+LIST = os.path.join(os.path.dirname(__file__), "..", "data", "SYNC-STATUS.md")
+LIST_REPO, LIST_REF, LIST_PATH = "VI-MP/web", "main", "data/SYNC-STATUS.md"  # for the day it last changed
+# Pull requests still open on GitHub whose change is in the private develop already, and the release that has it.
+CARRIED = dict.fromkeys((870, 892, 893, 894, 895, 897, 899, 900, 902, 903), "v0.4.1-beta.1")
 STATES = {"Done": "done", "Untested": "untested", "Partial": "partial", "Off": "off", "Missing": "missing"}
 
 
 def read_list():
-    if len(sys.argv) > 1:
-        with open(sys.argv[1], encoding="utf-8") as f:
-            return f.read()
-    url = f"https://raw.githubusercontent.com/{REPO}/{REF}/{PATH}"
-    with urllib.request.urlopen(url, timeout=30) as r:
-        return r.read().decode("utf-8")
+    with open(sys.argv[1] if len(sys.argv) > 1 else LIST, encoding="utf-8") as f:
+        return f.read()
 
 
 def changed_on():
-    """The day the list last changed in REF (GitHub's API), or None: the page then leaves the date out."""
+    """The day the list last changed here (GitHub's API), or None: the page then leaves the date out."""
     if len(sys.argv) > 1:
         return None
-    url = f"https://api.github.com/repos/{REPO}/commits?path={PATH}&sha={REF}&per_page=1"
+    url = f"https://api.github.com/repos/{LIST_REPO}/commits?path={LIST_PATH}&sha={LIST_REF}&per_page=1"
     req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": "vimp-web-build"})
     token = os.environ.get("GITHUB_TOKEN")
     if token:
@@ -107,14 +107,15 @@ def fetch_prs():
     by_row = {}
     for pr in sorted(prs, key=lambda p: p["number"], reverse=True):
         merged = pr.get("merged_at")
-        if pr["state"] != "open" and not merged:
+        carried = CARRIED.get(pr["number"]) if not merged else None
+        if pr["state"] != "open" and not merged and not carried:
             continue  # closed without merging
         rows = pr_rows(pr)
         if not rows:
             continue
-        release = next((tag for at, tag in releases if merged and at >= merged), None)
+        release = carried or next((tag for at, tag in releases if merged and at >= merged), None)
         info = {"number": pr["number"], "title": pr["title"], "url": pr["html_url"],
-                "author": pr["user"]["login"], "merged": bool(merged), "release": release}
+                "author": pr["user"]["login"], "merged": bool(merged or carried), "release": release}
         for r in dict.fromkeys(rows):
             by_row.setdefault(r, []).append(info)
     return by_row
@@ -216,8 +217,8 @@ def build(md, page, day, prs=None):
             body.append(f'<tr><td>{rid}</td><td>{inline(sit)}{note}{chips(prs.get(rid, []))}</td><td><span class="pill {STATES[state]}">{state}</span></td>'
                         f'<td class="pc">{pct}{bar(pct)}</td></tr>')
         body.append("</tbody></table>")
-    src = f"https://github.com/{REPO}/blob/{REF}/{PATH}"
-    body.append(f'<p class="src">From <a href="{src}">{PATH}</a> in the VI:MP repository, updated within minutes of a change.</p>')
+    src = f"https://github.com/{LIST_REPO}/blob/{LIST_REF}/{LIST_PATH}"
+    body.append(f'<p class="src">From <a href="{src}">SYNC-STATUS.md</a>, the list the VI:MP team keeps with the code.</p>')
     page, n1 = re.subn(r'(<div class="sum">).*?(</div><!--/sum-->)', lambda m: m.group(1) + summary + m.group(2), page, count=1, flags=re.S)
     page, n2 = re.subn(r'(<main class="doc status">).*?(</main>)', lambda m: m.group(1) + "".join(body) + m.group(2), page, count=1, flags=re.S)
     if n1 != 1 or n2 != 1:
@@ -228,14 +229,9 @@ def build(md, page, day, prs=None):
 if __name__ == "__main__":
     with open(PAGE, encoding="utf-8") as f:
         old = f.read()
-    try:
-        md = read_list()
-    except urllib.error.HTTPError as e:
-        # Not in that branch (yet): the page keeps what it was last built with, and the deploy goes on.
-        print(f"public/status.html: kept as it is ({REPO}@{REF} has no {PATH}: {e.code})")
-        sys.exit(0)
+    md = read_list()
     new = build(md, old, changed_on(), fetch_prs())
     with open(PAGE, "w", encoding="utf-8", newline="") as f:
         f.write(new)
-    print(f"public/status.html: {'changed' if new != old else 'already up to date'} ({REPO}@{REF}, "
+    print(f"public/status.html: {'changed' if new != old else 'already up to date'} ("
           f"{datetime.now(timezone.utc):%Y-%m-%d})")

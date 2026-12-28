@@ -1,5 +1,5 @@
-# Keeps vimp.app/status in step with the main repo: every five minutes it builds the page from docs/SYNC-STATUS.md
-# in develop and the pull requests that name its rows (tools/build-status.py), and when that differs from what
+# Keeps vimp.app/status in step: every five minutes it builds the page from data/SYNC-STATUS.md (a copy of the main
+# repo's docs/SYNC-STATUS.md) and the pull requests that name its rows (tools/build-status.py), and when that differs from what
 # vimp.app serves (tools/status-changed.py) it runs Deploy. So a pull request opened, merged or closed there, or a
 # row moved in develop, is on the page within minutes, and a quiet day deploys nothing.
 # GitHub may run a scheduled workflow some minutes late; Actions > Status > Run workflow checks at once.
