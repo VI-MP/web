@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { selectServerDownload, serverDownload, serverDownloadPath } from '../src/server-downloads.js';
+import { selectServerDownload, serverDownload, serverDownloadPath, stableCatalogFetch } from '../src/server-downloads.js';
 const base='https://updates.vimp.app';
 const tag='v0.4.0';
 const name='VI-MP-server-v0.4.0-linux-x64.tar.gz';
@@ -38,4 +38,10 @@ test('upstream failures and missing artifact give 503 and never redirect',async(
  for(const f of [mock(catalog([])),async()=>new Response('bad',{status:502}),async()=>{throw Error('timeout')},async()=>new Response('bad')]){
   const r=await serverDownload(request('linux-x64'),f); assert.equal(r.status,503); assert.equal(r.headers.get('location'),null);
  }
+});
+
+test("service binding calls the exact public stable catalogue with receiver intact", async()=>{
+ const binding={fetch(req){assert.equal(this,binding);assert.equal(req.url,base+"/v1/latest/stable");assert.equal(req.method,"GET");return Response.json(catalog());}};
+ const response=await serverDownload(request("linux-x64"),stableCatalogFetch({UPDATES:binding}));
+ assert.equal(response.status,302);assert.equal(response.headers.get("location"),base+"/download/"+tag+"/"+name);
 });
