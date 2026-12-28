@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { selectServerDownload, serverDownload, serverDownloadPath, stableCatalogFetch } from '../src/server-downloads.js';
+import { selectServerDownload, serverDownload, serverDownloadPath, stableCatalogFetch, availableClients, platformOptions } from '../src/server-downloads.js';
 const base='https://updates.vimp.app';
 const tag='v0.4.0';
 const name='VI-MP-server-v0.4.0-linux-x64.tar.gz';
@@ -52,4 +52,20 @@ test("complete published snapshot is used only if live lookup fails",async()=>{
  assert.equal(failed.status,302);assert.equal(failed.headers.get('x-vimp-catalog-source'),'snapshot');assert.equal(failed.headers.get('x-vimp-catalog-status'),'http-503');
  assert.equal((await serverDownload(request('linux-x64'),mock(c),()=>assert.fail('fallback used'))).headers.get('x-vimp-catalog-source'),'live');
  assert.equal((await serverDownload(request('linux-x64'),async()=>new Response('bad',{status:503}),async()=>catalog())).status,503);
+});
+
+test("platforms expose only actual client artifacts and mark preview builds",()=>{
+ const mac=asset('VI-MP-Launcher-v0.4.0-macos-universal-preview.zip'), server=asset('VI-MP-server-v0.4.0-linux-x64.tar.gz'), linux=asset('VI-MP-v0.4.0-linux-x64.tar.gz');
+ assert.deepEqual(Object.keys(availableClients(catalog([mac,server]))),['macos']);
+ assert.equal(availableClients(catalog([mac])).macos.preview,true);
+ assert.equal(availableClients(catalog([linux]))['linux-x64'].preview,false);
+ assert.deepEqual(availableClients(catalog([{...mac,browser_download_url:'https://evil.test/file'}])),{});
+ assert.deepEqual(availableClients({...catalog([mac]),prerelease:true}),{});
+ assert.deepEqual(availableClients(catalog([server])),{});
+});
+test("catalog availability explicitly removes missing Linux and returns validated Mac asset",async()=>{
+ const c=catalog([asset('VI-MP-server-v0.4.0-win64.zip'),asset(name),asset('VI-MP-server-v0.4.0-linux-arm64.tar.gz'),asset('SHA256SUMS.txt'),asset('SHA256SUMS.txt.sig'),asset('VI-MP-Launcher-v0.4.0-macos-universal-preview.zip')]);
+ const req=new Request('https://vimp.app/download/platforms.json');
+ const r=await platformOptions(req,mock(c));assert.equal(r.status,200);assert.deepEqual(Object.keys((await r.json()).platforms),['macos']);
+ const cached=await platformOptions(req,async()=>new Response('bad',{status:503}),async()=>c);assert.equal(cached.headers.get('x-vimp-catalog-source'),'snapshot');
 });

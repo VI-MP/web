@@ -123,5 +123,11 @@
   "host.downloads.intro": "Paquets officiels du serveur. Aucun lanceur, fichier du jeu ou compilation nécessaire.",
   "host.downloads.cta": "Télécharger →",
   "host.downloads.verify": "Vérifiez les fichiers :",
-  "host.downloads.signature": "Signature (.sig)"
+  "host.downloads.signature": "Signature (.sig)",
+  "hero.macos": "Télécharger sur macOS",
+  "hero.macos.preview": "macOS · Aperçu",
+  "hero.linux.x64": "Télécharger sur Linux x64",
+  "hero.linux.x64.preview": "Linux x64 · Aperçu",
+  "hero.linux.arm64": "Télécharger sur Linux ARM64",
+  "hero.linux.arm64.preview": "Linux ARM64 · Aperçu"
 }
